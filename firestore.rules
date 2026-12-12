@@ -1,0 +1,13 @@
+rules_version = '2';
+
+// Morphy's Gambit security rules.
+// Each signed-in person can read and write only their own saved games and current game.
+// Nobody, including the app's owner signed in as a player, can read anyone else's.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

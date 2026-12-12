@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morphy's Gambit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#E6DAD4; --panel:#F3ECE6; --ink:#2A1A16; --muted:#6E5650;
+  --velvet:#5B1222; --gilt:#A9802F; --light-sq:#EADFC6; --dark-sq:#8A5A36;
+  --hl:rgba(201,162,74,.55); --last:rgba(91,18,34,.28); --dot:rgba(42,26,22,.35);
+  --rule:#C9B5AA;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1E0A0F; --panel:#2B1218; --ink:#EFE3D0; --muted:#BFA79A;
+    --velvet:#8E2438; --gilt:#D4AE5C; --light-sq:#D9C9A8; --dark-sq:#7A4B2B;
+    --hl:rgba(212,174,92,.55); --last:rgba(200,60,80,.35); --dot:rgba(30,10,15,.45);
+    --rule:#4A2830;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1E0A0F; --panel:#2B1218; --ink:#EFE3D0; --muted:#BFA79A;
+  --velvet:#8E2438; --gilt:#D4AE5C; --light-sq:#D9C9A8; --dark-sq:#7A4B2B;
+  --hl:rgba(212,174,92,.55); --last:rgba(200,60,80,.35); --dot:rgba(30,10,15,.45);
+  --rule:#4A2830;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);overflow-y:scroll;scrollbar-gutter:stable}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",Garamond,"Times New Roman",serif;font-size:19px;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center;margin-bottom:18px}
+h1{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:clamp(2.2rem,6vw,3.6rem);margin:0;letter-spacing:.01em;color:var(--velvet);line-height:1}
+.sub{font-family:"IM Fell English",Georgia,serif;font-style:italic;color:var(--muted);margin:.35em 0 0;font-size:1.05rem}
+.layout{display:grid;grid-template-columns:var(--bs,560px) 340px;gap:24px;align-items:start;justify-content:center}
+main{width:var(--bs,560px)}
+@media (max-width:860px){.layout{grid-template-columns:var(--bs,560px)}}
+.box{background:var(--velvet);padding:14px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--gilt),inset 0 0 0 6px var(--velvet),inset 0 0 0 7px var(--gilt)}
+.coords{display:grid;grid-template-columns:18px 1fr;grid-template-rows:1fr 18px;gap:4px}
+.ranks{display:grid;grid-template-rows:repeat(8,minmax(0,1fr));color:var(--gilt);font-size:.8rem;text-align:center;align-items:center}
+.files{grid-column:2;display:grid;grid-template-columns:repeat(8,1fr);color:var(--gilt);font-size:.8rem;text-align:center}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1/1;width:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.sq{position:relative;min-width:0;min-height:0;overflow:hidden;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border:0;padding:0;margin:0;cursor:pointer;font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:calc(var(--bs,560px) * .085);line-height:1}
+.sq.l{background:var(--light-sq)} .sq.d{background:var(--dark-sq)}
+.sq.last::before{content:"";position:absolute;inset:0;background:var(--last)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:var(--hl)}
+.sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(200,30,40,.75) 0%,rgba(200,30,40,0) 70%)}
+.sq.mv::after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:var(--dot)}
+.sq.cap::after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid var(--dot)}
+.sq:focus-visible{outline:3px solid var(--gilt);outline-offset:-3px;z-index:2}
+.pc{position:relative;z-index:1;font-variant-emoji:text}
+.pc.w{color:#FBF6EA;text-shadow:0 0 1px #2A1A16,0 0 1px #2A1A16,0 1px 2px rgba(0,0,0,.6)}
+.pc.b{color:#1C120F;text-shadow:0 0 1px rgba(255,240,210,.4)}
+.status{height:1.6em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:12px 2px 0;font-family:"IM Fell English",Georgia,serif;font-size:1.15rem;min-height:1.6em;color:var(--ink)}
+aside{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--panel);border-top:3px solid var(--velvet);padding:14px 16px;border-radius:2px 2px 6px 6px}
+.card h2{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:1.3rem;margin:0 0 8px;color:var(--velvet)}
+label{display:block;font-size:.95rem;color:var(--muted);margin:8px 0 3px}
+select{width:100%;font:inherit;font-size:1rem;padding:6px 8px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:4px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button.btn{font:inherit;font-size:1rem;font-weight:600;padding:7px 14px;border-radius:4px;cursor:pointer;border:1px solid var(--velvet);background:var(--velvet);color:#F6EBD8}
+button.btn.ghost{background:transparent;color:var(--velvet)}
+button.btn:focus-visible,select:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+button.btn:disabled{opacity:.45;cursor:default}
+#gallery{font-style:italic;height:4.4em;overflow:hidden;margin:0}
+#moves{height:220px;align-content:start;overflow:auto;font-size:1rem;display:grid;grid-template-columns:2.4em 1fr 1fr;row-gap:2px;margin:0}
+#moves span.n{color:var(--muted)}
+.record{font-size:1rem;color:var(--muted);margin:6px 0 0}
+details{font-size:1rem}
+details summary{cursor:pointer;font-family:"IM Fell English",Georgia,serif;font-size:1.15rem;color:var(--velvet)}
+details p{margin:.5em 0}
+.overlay{position:fixed;inset:0;background:rgba(20,5,8,.6);display:none;align-items:center;justify-content:center;z-index:10}
+.overlay.on{display:flex}
+.promo{background:var(--panel);padding:16px;border-radius:6px;box-shadow:0 0 0 2px var(--gilt)}
+.promo p{margin:0 0 10px;font-family:"IM Fell English",Georgia,serif}
+.promo .opts{display:flex;gap:8px}
+.promo button{font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:44px;width:64px;height:64px;border:1px solid var(--rule);background:var(--light-sq);border-radius:4px;cursor:pointer}
+.fsbar{display:flex;justify-content:flex-end;margin:-6px 0 10px}
+.fsnote{font-size:.95rem;color:var(--muted);margin:6px 0 0;text-align:right;min-height:0}
+/* Full screen: board fills the height, panel sits beside it */
+html.fs body{overflow:hidden}
+html.fs .wrap{max-width:none;height:100%;padding:12px 20px;display:flex;flex-direction:column}
+html.fs header{margin-bottom:8px}
+html.fs h1{font-size:2rem}
+html.fs .sub{display:none}
+html.fs .layout{flex:1;min-height:0}
+html.fs aside{max-height:calc(100vh - 90px);overflow:auto}
+@media (max-width:860px){html.fs body{overflow:auto}}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--velvet)}
+.tabs button{font:inherit;font-family:"IM Fell English",Georgia,serif;font-size:1.1rem;padding:6px 14px;border:0;border-radius:6px 6px 0 0;background:transparent;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--velvet);color:#F6EBD8}
+.tabs button:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+.pane{display:flex;flex-direction:column;gap:18px}
+.pane[hidden]{display:none}
+.glist{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;max-height:520px;overflow:auto}
+.glist button{width:100%;text-align:left;font:inherit;font-size:1rem;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:4px;padding:8px 10px;cursor:pointer;line-height:1.3}
+.glist button.w{border-left-color:#3E7B4F}.glist button.l{border-left-color:var(--velvet)}.glist button.d{border-left-color:var(--gilt)}
+.glist .t{font-weight:600;display:block}.glist .m{color:var(--muted);font-size:.92rem}
+.glist button:focus-visible{outline:3px solid var(--gilt);outline-offset:1px}
+.empty{color:var(--muted);font-style:italic;margin:0}
+.small{font-size:.92rem;color:var(--muted);margin:6px 0 0}
+.nav button{font:inherit;font-size:1.2rem;width:48px;padding:4px 0;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.nav button:focus-visible{outline:3px solid var(--gilt);outline-offset:1px}
+.rvnote{margin:10px 0 0;min-height:4.4em;font-size:1rem}
+.mvlist{display:grid;grid-template-columns:2.4em 1fr 1fr;row-gap:2px;max-height:300px;overflow:auto;font-size:1rem}
+.mvlist .n{color:var(--muted);padding:2px 0}
+.mvlist button{font:inherit;font-size:1rem;text-align:left;background:transparent;border:0;color:var(--ink);padding:2px 4px;border-radius:3px;cursor:pointer}
+.mvlist button.cur{background:var(--hl)}
+.mvlist button:focus-visible{outline:2px solid var(--gilt)}
+.tg-brilliant{color:#167A74;font-weight:600}.tg-great{color:#2F62A8;font-weight:600}.tg-inaccuracy{color:#A67C00}.tg-mistake{color:#C0601F}.tg-blunder{color:#C0262D;font-weight:600}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tg-brilliant{color:#4FD1C5}:root:not([data-theme="light"]) .tg-great{color:#7FAEF0}:root:not([data-theme="light"]) .tg-inaccuracy{color:#E3C04F}:root:not([data-theme="light"]) .tg-mistake{color:#F0954F}:root:not([data-theme="light"]) .tg-blunder{color:#FF6B6B}}
+.sumgrid{display:grid;grid-template-columns:1fr auto auto;gap:2px 14px;font-size:1rem;margin-top:8px}
+.sumgrid .h{color:var(--muted)}
+.graph svg{width:100%;height:auto;display:block;margin-top:8px;cursor:pointer;background:var(--bg);border-radius:4px}
+.bigrating{font-family:"IM Fell English",Georgia,serif;font-size:2.4rem;color:var(--velvet);margin:0;line-height:1.1}
+.sq.alt{box-shadow:inset 0 0 0 4px var(--gilt)}
+.progress{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress>div{height:100%;background:var(--velvet);width:0}
+.signin{max-width:420px;width:calc(100% - 32px)}
+.sititle{font-size:1.4rem;color:var(--velvet)}
+input[type=email]{width:100%;font:inherit;font-size:1rem;padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:4px}
+input[type=email]:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Morphy's Gambit</h1>
+  <p class="sub">A game against the Pride of New Orleans, at whatever odds you can bear</p>
+</header>
+<div class="fsbar"><button class="btn ghost" id="fsBtn" aria-pressed="false">Full screen</button></div>
+<p class="fsnote" id="fsNote" aria-live="polite"></p>
+<div class="layout">
+  <main>
+    <div class="box">
+      <div class="coords">
+        <div class="ranks" id="ranks"></div>
+        <div id="board" role="grid" aria-label="Chessboard"></div>
+        <div class="files" id="files"></div>
+      </div>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+  </main>
+  <aside>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="tabPlay" aria-selected="true" aria-controls="panePlay">Play</button>
+      <button role="tab" id="tabGames" aria-selected="false" aria-controls="paneGames">My games</button>
+      <button role="tab" id="tabProgress" aria-selected="false" aria-controls="paneProgress">Progress</button>
+    </div>
+    <div class="pane" id="panePlay" role="tabpanel">
+    <section class="card">
+      <h2>The terms of the game</h2>
+      <label for="level">Morphy's mood</label>
+      <select id="level">
+        <option value="0">Humoring a beginner</option>
+        <option value="1" selected>A friendly evening at the club</option>
+        <option value="2">Playing in earnest</option>
+        <option value="3">Paris, 1858</option>
+      </select>
+      <label for="odds">Odds Morphy gives you</label>
+      <select id="odds">
+        <option value="none">None, an even game</option>
+        <option value="pawn">His f-pawn</option>
+        <option value="knight">His queen's knight</option>
+        <option value="rook">His queen's rook</option>
+        <option value="queen">His queen</option>
+      </select>
+      <label for="color">You play</label>
+      <select id="color">
+        <option value="w">White, and move first</option>
+        <option value="b">Black</option>
+        <option value="r">Toss a coin for it</option>
+      </select>
+      <label for="start">Starting position</label>
+      <select id="start">
+        <option value="std">The usual setup</option>
+        <option value="960">Fischer Random (pieces shuffled)</option>
+      </select>
+      <div class="row">
+        <button class="btn" id="newGame">Start a new game</button>
+        <button class="btn ghost" id="undo">Take back</button>
+        <button class="btn ghost" id="resign">Resign</button>
+      </div>
+    </section>
+    <section class="card">
+      <h2>From the gallery</h2>
+      <p id="gallery">The board is set. Morphy waits, unhurried.</p>
+    </section>
+    <section class="card">
+      <h2>The score sheet</h2>
+      <div id="moves"></div>
+      <p class="record" id="record"></p>
+    </section>
+    <section class="card">
+      <details>
+        <summary>Who you're up against</summary>
+        <p>Paul Morphy was born in New Orleans in 1837, won the first American Chess Congress in 1857, then crossed to Europe and beat nearly everyone willing to sit across from him. In 1858 he played the famous Opera Game in a box at the Paris Opera against the Duke of Brunswick and Count Isouard.</p>
+        <p>He often played amateurs at odds, starting without a pawn, a knight or even a rook, and still won. This opponent plays the way he did: develop fast, open the lines, castle, and go after the king. It will happily give up material for an attack.</p>
+        <p>Beat it by developing your pieces quickly, castling early, and not grabbing pawns while your pieces sit at home.</p>
+      </details>
+    </section>
+    </div>
+
+    <div class="pane" id="paneGames" role="tabpanel" hidden>
+      <section class="card">
+        <h2>Saved games</h2>
+        <ul class="glist" id="gameList"></ul>
+        <p class="small" id="storeNote"></p>
+        <div class="row">
+          <button class="btn ghost" id="signInBtn" hidden>Sign in</button>
+          <button class="btn ghost" id="signOutBtn" hidden>Sign out</button>
+          <button class="btn ghost" id="importBtn">Import games from a file</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="small" id="importNote" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div class="pane" id="paneReview" role="tabpanel" hidden>
+      <section class="card">
+        <div class="row" style="margin-top:0"><button class="btn ghost" id="rvBack">Back to my games</button></div>
+        <h2 id="rvTitle" style="margin-top:10px"></h2>
+        <p class="small" id="rvMeta" style="margin-top:0"></p>
+        <p class="small" id="rvPlayNote"></p>
+        <div class="row nav">
+          <button id="rvFirst" aria-label="Go to the start">«</button>
+          <button id="rvPrev" aria-label="Previous move">‹</button>
+          <button id="rvNext" aria-label="Next move">›</button>
+          <button id="rvLast" aria-label="Go to the final position">»</button>
+        </div>
+        <p class="rvnote" id="rvNote" aria-live="polite"></p>
+        <div class="graph" id="rvGraph"></div>
+        <div class="row">
+          <button class="btn" id="rvAnalyze">Analyze this game</button>
+          <button class="btn ghost" id="rvPlayOn">Play on from here</button>
+          <button class="btn ghost" id="rvDelete">Delete game</button>
+        </div>
+        <div class="progress" id="rvBar" hidden><div></div></div>
+        <p class="small" id="rvProg"></p>
+        <div id="rvSummary"></div>
+      </section>
+      <section class="card">
+        <h2>Moves</h2>
+        <div class="mvlist" id="rvMoves"></div>
+      </section>
+    </div>
+
+    <div class="pane" id="paneProgress" role="tabpanel" hidden>
+      <section class="card">
+        <h2>Estimated rating</h2>
+        <div id="ratingBox"></div>
+      </section>
+      <section class="card">
+        <h2>How you're doing</h2>
+        <div id="statsBox"></div>
+        <div class="row">
+          <button class="btn ghost" id="analyzeAll">Analyze all unanalyzed games</button>
+        </div>
+        <div class="progress" id="allBar" hidden><div></div></div>
+        <p class="small" id="allProg"></p>
+      </section>
+      <section class="card">
+        <details>
+          <summary>How these numbers work</summary>
+          <p>Analysis replays each saved game and checks every move with the same engine Morphy uses at full strength, looking about three moves ahead. Each of your moves gets compared with the best one it found. A drop in your winning chances of 5% or more is an inaccuracy, 10% a mistake, and 15% a blunder.</p>
+          <p>On the good side, a brilliant move (!!) is a best move that sacrifices a piece, leaving it where it can be taken, when you weren't already winning easily. A great move (!) is a best move in a spot where every other move was much worse.</p>
+          <p>Accuracy runs from 0 to 100. Each move scores 100 if it matched the engine's choice and less the more it cost you; the game's accuracy is the average.</p>
+          <p>Games you play on from a point in an earlier game, using "Play on from here", are saved under My games but left out of your record, your rating and these trends, since they didn't start from a normal position.</p>
+          <p>The rating blends two things: your results against each of Morphy's moods (adjusted for the odds he gave), and the average size of your mistakes. The mood ratings are rough estimates, not measured against real players, so read the number as a ballpark. It firms up after about ten games. Games where you used take-backs count, but they flatter you a little.</p>
+        </details>
+      </section>
+    </div>
+  </aside>
+</div>
+</div>
+<div class="overlay" id="signInOverlay" role="dialog" aria-labelledby="siTitle">
+  <div class="promo signin">
+    <p id="siTitle" class="sititle">Sign in to Morphy's Gambit</p>
+    <p class="small" id="siText">Type your email and we'll send you a sign-in link. Tap the link on this same device and you're in. No password needed.</p>
+    <label for="siEmail">Email</label>
+    <input type="email" id="siEmail" autocomplete="email" inputmode="email">
+    <p class="small" id="siMsg" aria-live="polite"></p>
+    <div class="row">
+      <button class="btn" id="siSend">Send my sign-in link</button>
+      <button class="btn ghost" id="siSkip">Play without signing in</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="promoOverlay" role="dialog" aria-label="Choose a promotion piece">
+  <div class="promo"><p>Promote your pawn to</p><div class="opts" id="promoOpts"></div></div>
+</div>
+<script src="firebase-config.js"></script>
+<script>
+"use strict";
+// ---------- Board representation ----------
+// index 0 = a8, 63 = h1. Uppercase = white.
+const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
+const GLYPH={k:"\u265A",q:"\u265B",r:"\u265C",b:"\u265D",n:"\u265E",p:"\u265F"};
+const isW=p=>p>="A"&&p<="Z";
+const sqName=i=>"abcdefgh"[i&7]+(8-(i>>3));
+const KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KG=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const DI=[[-1,-1],[-1,1],[1,-1],[1,1]];
+const OR=[[-1,0],[1,0],[0,-1],[0,1]];
+
+const STD_BACK="RNBQKBNR";
+// back = White's back rank, a-file to h-file. Black mirrors it.
+function startState(back){
+  back=back||STD_BACK;
+  const rows=[back.toLowerCase(),"pppppppp","........","........","........","........","PPPPPPPP",back];
+  const b=[];for(const r of rows)for(const ch of r)b.push(ch==="."?null:ch);
+  const k=back.indexOf("K"),qr=back.indexOf("R"),kr=back.lastIndexOf("R");
+  return {b,turn:"w",castle:{K:true,Q:true,k:true,q:true},cr:{K:kr,Q:qr,k:kr,q:qr},c960:back!==STD_BACK,ep:-1,half:0,full:1};
+}
+// Fischer Random: one of the 960 legal back ranks
+function random960(){
+  for(;;){
+    const r=Array(8).fill(null),free=()=>r.map((v,i)=>v?-1:i).filter(i=>i>=0),rnd=a=>a[Math.floor(Math.random()*a.length)];
+    r[rnd([0,2,4,6])]="B";r[rnd([1,3,5,7])]="B";
+    r[rnd(free())]="Q";r[rnd(free())]="N";r[rnd(free())]="N";
+    const f=free();r[f[0]]="R";r[f[1]]="K";r[f[2]]="R";
+    const back=r.join("");if(back!==STD_BACK)return back;
+  }
+}
+function clone(s){return {b:s.b.slice(),turn:s.turn,castle:{...s.castle},cr:s.cr,c960:s.c960,ep:s.ep,half:s.half,full:s.full};}
+
+function attacked(b,sq,byWhite){
+  const r=sq>>3,c=sq&7;
+  // pawns
+  const pr=byWhite?r+1:r-1;
+  if(pr>=0&&pr<8){for(const dc of[-1,1]){const cc=c+dc;if(cc>=0&&cc<8){const p=b[pr*8+cc];if(p===(byWhite?"P":"p"))return true;}}}
+  for(const[dr,dc]of KN){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8){const p=b[rr*8+cc];if(p===(byWhite?"N":"n"))return true;}}
+  for(const[dr,dc]of KG){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8){const p=b[rr*8+cc];if(p===(byWhite?"K":"k"))return true;}}
+  const B=byWhite?"B":"b",R=byWhite?"R":"r",Q=byWhite?"Q":"q";
+  for(const[dr,dc]of DI){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const p=b[rr*8+cc];if(p){if(p===B||p===Q)return true;break;}rr+=dr;cc+=dc;}}
+  for(const[dr,dc]of OR){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const p=b[rr*8+cc];if(p){if(p===R||p===Q)return true;break;}rr+=dr;cc+=dc;}}
+  return false;
+}
+function kingSq(b,white){const k=white?"K":"k";return b.indexOf(k);}
+function inCheck(s,white){const k=kingSq(s.b,white);return k>=0&&attacked(s.b,k,!white);}
+
+function pseudo(s,capturesOnly){
+  const b=s.b,w=s.turn==="w",mv=[];
+  const add=(f,t,extra)=>{const m={from:f,to:t,piece:b[f],cap:b[t]};if(extra)Object.assign(m,extra);mv.push(m);};
+  for(let i=0;i<64;i++){
+    const p=b[i];if(!p||isW(p)!==w)continue;
+    const r=i>>3,c=i&7,t=p.toLowerCase();
+    if(t==="p"){
+      const dir=w?-1:1,start=w?6:1,last=w?0:7,r1=r+dir;
+      if(r1<0||r1>7)continue;
+      const one=r1*8+c;
+      if(!b[one]){
+        if(r1===last){for(const pr of["q","n","r","b"])add(i,one,{promo:pr});}
+        else if(!capturesOnly){add(i,one);if(r===start&&!b[(r+2*dir)*8+c])add(i,(r+2*dir)*8+c,{dbl:true});}
+      }
+      for(const dc of[-1,1]){const cc=c+dc;if(cc<0||cc>7)continue;const to=r1*8+cc;const q=b[to];
+        if(q&&isW(q)!==w){if(r1===last){for(const pr of["q","n","r","b"])add(i,to,{promo:pr});}else add(i,to);}
+        else if(to===s.ep){add(i,to,{epcap:true,cap:w?"p":"P"});}
+      }
+    }else if(t==="n"||t==="k"){
+      for(const[dr,dc]of(t==="n"?KN:KG)){const rr=r+dr,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const to=rr*8+cc,q=b[to];
+        if(!q){if(!capturesOnly)add(i,to);}else if(isW(q)!==w)add(i,to);}
+      if(t==="k"&&!capturesOnly&&r===(w?7:0)){
+        for(const side of w?["K","Q"]:["k","q"]){
+          if(!s.castle[side])continue;
+          const ks=side.toLowerCase()==="k",rf=s.cr[side],rs=r*8+rf;
+          if(b[rs]!==(w?"R":"r"))continue;
+          const kd=ks?6:2,rd=ks?5:3;
+          let ok=true;
+          for(let f=Math.min(c,kd,rf,rd);f<=Math.max(c,kd,rf,rd);f++){
+            const inPath=(f>=Math.min(c,kd)&&f<=Math.max(c,kd))||(f>=Math.min(rf,rd)&&f<=Math.max(rf,rd));
+            if(inPath&&f!==c&&f!==rf&&b[r*8+f]){ok=false;break;}
+          }
+          if(!ok)continue;
+          for(let f=Math.min(c,kd);f<=Math.max(c,kd);f++)if(attacked(b,r*8+f,!w)){ok=false;break;}
+          if(ok)add(i,r*8+kd,{castle:side,rookFrom:rs,rookTo:r*8+rd,c960:!!s.c960});
+        }
+      }
+    }else{
+      const dirs=t==="b"?DI:t==="r"?OR:DI.concat(OR);
+      for(const[dr,dc]of dirs){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const to=rr*8+cc,q=b[to];
+        if(!q){if(!capturesOnly)add(i,to);}else{if(isW(q)!==w)add(i,to);break;}rr+=dr;cc+=dc;}}
+    }
+  }
+  return mv;
+}
+function make(s,m){
+  const n=clone(s),b=n.b,w=s.turn==="w";
+  if(m.castle){const K=b[m.from],R=b[m.rookFrom];b[m.from]=null;b[m.rookFrom]=null;b[m.to]=K;b[m.rookTo]=R;}
+  else{b[m.to]=m.promo?(w?m.promo.toUpperCase():m.promo):b[m.from];b[m.from]=null;}
+  if(m.epcap)b[m.to+(w?8:-8)]=null;
+  const p=m.piece;
+  if(p==="K"){n.castle.K=n.castle.Q=false;} if(p==="k"){n.castle.k=n.castle.q=false;}
+  const home={K:56+s.cr.K,Q:56+s.cr.Q,k:s.cr.k,q:s.cr.q};
+  for(const sq of[m.from,m.to])for(const sd in home)if(sq===home[sd])n.castle[sd]=false;
+  n.ep=m.dbl?(m.from+m.to)/2:-1;
+  n.half=(p.toLowerCase()==="p"||m.cap)?0:s.half+1;
+  if(!w)n.full++;
+  n.turn=w?"b":"w";
+  return n;
+}
+function legal(s,capturesOnly){
+  const w=s.turn==="w",out=[];
+  for(const m of pseudo(s,capturesOnly)){const n=make(s,m);if(!inCheck(n,w))out.push(m);}
+  return out;
+}
+const uci=m=>m.castle&&m.c960?sqName(m.from)+sqName(m.rookFrom):sqName(m.from)+sqName(m.to)+(m.promo||"");
+function posKey(s){return s.b.map(p=>p||".").join("")+s.turn+(s.castle.K?1:0)+(s.castle.Q?1:0)+(s.castle.k?1:0)+(s.castle.q?1:0)+s.ep;}
+
+function san(s,m,all){
+  const t=m.piece.toLowerCase();let str="";
+  if(m.castle)str=(m.castle.toLowerCase()==="k")?"O-O":"O-O-O";
+  else{
+    if(t!=="p"){
+      str=t.toUpperCase();
+      const amb=all.filter(o=>o!==m&&o.piece===m.piece&&o.to===m.to&&o.from!==m.from);
+      if(amb.length){const sameFile=amb.some(o=>(o.from&7)===(m.from&7)),sameRank=amb.some(o=>(o.from>>3)===(m.from>>3));
+        if(!sameFile)str+="abcdefgh"[m.from&7];else if(!sameRank)str+=(8-(m.from>>3));else str+=sqName(m.from);}
+    }else if(m.cap)str="abcdefgh"[m.from&7];
+    if(m.cap)str+="x";
+    str+=sqName(m.to);
+    if(m.promo)str+="="+m.promo.toUpperCase();
+  }
+  const n=make(s,m);
+  if(inCheck(n,n.turn==="w"))str+=legal(n).length?"+":"#";
+  return str;
+}
+
+// ---------- Evaluation: Morphy's priorities ----------
+const PST={
+ p:[0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,27,27,10,5,5, 0,0,0,25,25,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-25,-25,10,10,5, 0,0,0,0,0,0,0,0],
+ n:[-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+ b:[-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+ r:[0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+ q:[-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+ k:[-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
+ ke:[-50,-40,-30,-20,-20,-30,-40,-50, -30,-20,-10,0,0,-10,-20,-30, -30,-10,20,30,30,20,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,20,30,30,20,-10,-30, -30,-30,0,0,0,0,-30,-30, -50,-30,-30,-30,-30,-30,-30,-50]
+};
+let ENGINE_WHITE=false,AGG_W=1,AGG_B=1;
+function setEngineSide(white){ENGINE_WHITE=!!white;AGG_W=white===true?MORPHY_AGGRESSION:1;AGG_B=white===false?MORPHY_AGGRESSION:1;}
+const MORPHY_AGGRESSION=1.6;
+
+function evaluate(s){
+  const b=s.b;let score=0,matNP=0,wK=-1,bK=-1;const wPf=new Array(8).fill(0),bPf=new Array(8).fill(0);
+  for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const t=p.toLowerCase();
+    if(t==="k"){if(isW(p))wK=i;else bK=i;continue;}
+    if(t!=="p")matNP+=VAL[t];
+    if(t==="p"){if(isW(p))wPf[i&7]++;else bPf[i&7]++;}
+  }
+  const endgame=matNP<=2600;
+  // Undeveloped minors, open files, king attack
+  let wAtk=0,bAtk=0;
+  for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const t=p.toLowerCase(),w=isW(p);
+    const idx=w?i:((7-(i>>3))*8+(i&7));
+    let v=VAL[t]+(t==="k"?(endgame?PST.ke[idx]:PST.k[idx]):PST[t][idx]);
+    if(t==="r"){const f=i&7,own=w?wPf[f]:bPf[f],opp=w?bPf[f]:wPf[f];if(!own)v+=opp?12:25;}
+    if(t==="p"){const f=i&7,own=w?wPf:bPf;if(own[f]>1)v-=12;if((f===0||!own[f-1])&&(f===7||!own[f+1]))v-=10;}
+    if(!endgame&&t!=="p"&&t!=="k"){
+      const ek=w?bK:wK;if(ek>=0){const d=Math.max(Math.abs((i>>3)-(ek>>3)),Math.abs((i&7)-(ek&7)));
+        const a=d<=2?(t==="q"?14:9):d===3?4:0;if(w)wAtk+=a;else bAtk+=a;}
+    }
+    score+=w?v:-v;
+  }
+  if(!endgame){
+    // Development: minors still at home
+    const homeW=[57,58,61,62].filter(q=>b[q]==="N"||b[q]==="B").length;
+    const homeB=[1,2,5,6].filter(q=>b[q]==="n"||b[q]==="b").length;
+    score-=homeW*15;score+=homeB*15;
+    // King stuck in the center with queens on the board
+    const qOn=b.includes("Q")||b.includes("q");
+    if(qOn){if(wK===60||wK===59)score-=s.castle.K||s.castle.Q?10:30; if(bK===4||bK===3)score+=s.castle.k||s.castle.q?10:30;}
+    // King shelter: open file in front of the king
+    if(wK>=0&&!wPf[wK&7])score-=20; if(bK>=0&&!bPf[bK&7])score+=20;
+    const wa=wAtk*AGG_W,ba=bAtk*AGG_B;
+    score+=wa-ba;
+  }
+  return s.turn==="w"?score:-score;
+}
+
+// ---------- Search ----------
+const MATE=100000;let nodes=0,useQ=true,qMax=4;
+function orderMoves(ms){
+  for(const m of ms){m.o=(m.cap?10*VAL[m.cap.toLowerCase()]-VAL[m.piece.toLowerCase()]+1000:0)+(m.promo?800:0)+(m.castle?50:0);}
+  ms.sort((a,b)=>b.o-a.o);return ms;
+}
+let QCHECKS=0; // analysis only: how many quiescence plies also try checking moves
+function quiesce(s,alpha,beta,qd){
+  nodes++;
+  const w=s.turn==="w";
+  if(QCHECKS&&inCheck(s,w)){
+    // in check: every escape must be tried, and no escape means mate
+    const ev=legal(s);if(!ev.length)return -MATE+60;
+    if(qd<=0)return Math.max(alpha,Math.min(beta,evaluate(s)));
+    for(const m of orderMoves(ev)){const sc=-quiesce(make(s,m),-beta,-alpha,qd-1);if(sc>=beta)return beta;if(sc>alpha)alpha=sc;}
+    return alpha;
+  }
+  const stand=evaluate(s);
+  if(stand>=beta)return beta; if(stand>alpha)alpha=stand; if(qd<=0)return alpha;
+  let ms=legal(s,true);
+  if(QCHECKS&&qd>qMax-QCHECKS){
+    for(const m of pseudo(s,false)){if(m.cap||m.promo)continue;const n=make(s,m);if(!inCheck(n,w)&&inCheck(n,!w))ms.push(m);}
+  }
+  ms=orderMoves(ms);
+  for(const m of ms){const sc=-quiesce(make(s,m),-beta,-alpha,qd-1);if(sc>=beta)return beta;if(sc>alpha)alpha=sc;}
+  return alpha;
+}
+function negamax(s,depth,alpha,beta,ply){
+  nodes++;
+  if(s.half>=100)return 0;
+  if(depth<=0)return useQ?quiesce(s,alpha,beta,qMax):evaluate(s);
+  const ms=legal(s);
+  if(!ms.length)return inCheck(s,s.turn==="w")?-MATE+ply:0;
+  orderMoves(ms);
+  for(const m of ms){const sc=-negamax(make(s,m),depth-1,-beta,-alpha,ply+1);if(sc>=beta)return beta;if(sc>alpha)alpha=sc;}
+  return alpha;
+}
+const LEVELS=[
+  {depth:1,q:false,noise:140,blunder:.30},
+  {depth:2,q:true,qd:2,noise:70,blunder:.12},
+  {depth:2,q:true,qd:4,noise:25,blunder:.03},
+  {depth:3,q:true,qd:4,noise:0,blunder:0}
+];
+function chooseMove(s,levelIdx){
+  const L=LEVELS[levelIdx];useQ=L.q;qMax=L.qd||0;nodes=0;
+  const ms=orderMoves(legal(s));if(!ms.length)return null;
+  const scored=[];
+  for(const m of ms){const sc=-negamax(make(s,m),L.depth-1,-MATE-1,MATE+1,1);scored.push({m,sc,noisy:sc+(Math.random()*2-1)*L.noise});}
+  scored.sort((a,b)=>b.noisy-a.noisy);
+  // never miss a mate in one, even when "humoring"
+  const mate=scored.find(x=>x.sc>MATE-10);if(mate)return mate.m;
+  if(Math.random()<L.blunder&&scored.length>2){
+    const pool=scored.slice(1,Math.max(3,Math.ceil(scored.length/2)));
+    return pool[Math.floor(Math.random()*pool.length)].m;
+  }
+  return scored[0].m;
+}
+
+// ---------- Morphy's opening book ----------
+const BOOK={
+ "":["e2e4"],
+ "e2e4 e7e5":["g1f3"],
+ "e2e4 e7e5 g1f3 b8c6":["f1c4"],
+ "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5":["b2b4"],
+ "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4":["c2c3"],
+ "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4a5":["d2d4"],
+ "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4c5":["d2d4"],
+ "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6":["d2d4"],
+ "e2e4 e7e5 g1f3 d7d6":["d2d4"],
+ "e2e4 e7e5 g1f3 d7d6 d2d4 c8g4":["d4e5"],
+ "e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3":["d1f3"],
+ "e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5":["f1c4"],
+ "e2e4 e7e5 g1f3 g8f6":["f3e5"],
+ "e2e4 c7c5":["d2d4"],"e2e4 e7e6":["d2d4"],"e2e4 c7c6":["d2d4"],"e2e4 d7d5":["e4d5"],
+ "e2e4":["e7e5"],"d2d4":["d7d5"],"c2c4":["e7e5"],"g1f3":["d7d5"],
+ "e2e4 e7e5 g1f3":["b8c6"],
+ "e2e4 e7e5 g1f3 b8c6 f1c4":["f8c5"],
+ "e2e4 e7e5 g1f3 b8c6 f1b5":["a7a6"],
+ "e2e4 e7e5 g1f3 b8c6 d2d4":["e5d4"],
+ "e2e4 e7e5 f2f4":["e5f4"],
+ "e2e4 e7e5 b1c3":["g8f6"],
+ "d2d4 d7d5 c2c4":["e7e6"]
+};
+
+// ---------- Game state & UI ----------
+const $=id=>document.getElementById(id);
+const LEVEL_NAMES=["Humoring a beginner","A friendly evening at the club","Playing in earnest","Paris, 1858"];
+const ODDS_NAMES={none:"no odds",pawn:"f-pawn odds",knight:"knight odds",rook:"rook odds",queen:"queen odds"};
+const LEVEL_RATING=[700,1050,1350,1650];
+const ODDS_ADJ={none:0,pawn:100,knight:300,rook:450,queen:800};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ---------- Storage: your Firebase account when signed in, this browser otherwise ----------
+const LS_GAMES="morphy-games",LS_CUR="morphy-current",LS_EMAIL="morphy-signin-email";
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const FB_VER="10.12.2",FB_BASE="https://www.gstatic.com/firebasejs/"+FB_VER+"/";
+const fbConfigured=()=>{const c=window.FIREBASE_CONFIG;return !!(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)&&c.projectId&&!/^PASTE/.test(c.projectId));};
+const plain=o=>JSON.parse(JSON.stringify(o)); // Firestore refuses undefined values
+const Store={
+  configured:false,cloud:false,fb:null,auth:null,db:null,uid:null,email:null,q:Promise.resolve(),onChange:null,
+  async init(){
+    this.configured=fbConfigured();
+    if(!this.configured)return;
+    try{
+      const [A,Au,F]=await Promise.all([import(FB_BASE+"firebase-app.js"),import(FB_BASE+"firebase-auth.js"),import(FB_BASE+"firebase-firestore.js")]);
+      this.fb={...A,...Au,...F};
+      const app=A.initializeApp(window.FIREBASE_CONFIG);
+      this.auth=Au.getAuth(app);this.db=F.getFirestore(app);
+      // finishing a sign-in from the emailed link
+      if(Au.isSignInWithEmailLink(this.auth,location.href)){
+        let email=lsGet(LS_EMAIL,null);
+        if(!email)email=await askEmailForLink();
+        if(email){
+          try{await Au.signInWithEmailLink(this.auth,email,location.href);}
+          catch(e){signInMessage("That sign-in link didn't work. It may be old or already used. Ask for a new one below.");}
+          try{localStorage.removeItem(LS_EMAIL);}catch(e){}
+        }
+        history.replaceState(null,"",location.pathname);
+      }
+      await new Promise(res=>{let first=true;Au.onAuthStateChanged(this.auth,u=>{
+        this.uid=u?u.uid:null;this.email=u?u.email:null;this.cloud=!!u;
+        if(first){first=false;res();}else if(this.onChange)this.onChange();
+      });});
+    }catch(e){this.configured=false;this.cloud=false;}
+  },
+  async sendLink(email){
+    const {sendSignInLinkToEmail}=this.fb;
+    await sendSignInLinkToEmail(this.auth,email,{url:location.origin+location.pathname,handleCodeInApp:true});
+    lsSet(LS_EMAIL,email);
+  },
+  async signOut(){if(this.auth)await this.fb.signOut(this.auth);},
+  gref(id){const {doc}=this.fb;return doc(this.db,"users",this.uid,"games",id);},
+  cref(){const {doc}=this.fb;return doc(this.db,"users",this.uid,"state","current");},
+  serial(fn){this.q=this.q.then(()=>fn()).catch(()=>{});return this.q;},
+  localPut(g){const all=lsGet(LS_GAMES,[]).filter(x=>x.id!==g.id);all.push(g);lsSet(LS_GAMES,all);},
+  async list(){
+    let out=[];
+    if(this.cloud){
+      try{const {getDocs,collection}=this.fb;const snap=await getDocs(collection(this.db,"users",this.uid,"games"));out=snap.docs.map(d=>d.data()).filter(Boolean);}catch(e){}
+      // games played in this browser before signing in move up to the account
+      const ids=new Set(out.map(g=>g.id)),local=lsGet(LS_GAMES,[]);
+      for(const g of local)if(!ids.has(g.id)){out.push(g);await this.put(g);}
+      if(local.length)lsSet(LS_GAMES,[]);
+      return out.sort((a,b)=>b.date.localeCompare(a.date));
+    }
+    return lsGet(LS_GAMES,[]).sort((a,b)=>b.date.localeCompare(a.date));
+  },
+  put(g){
+    if(!this.cloud){this.localPut(g);return Promise.resolve();}
+    const {setDoc}=this.fb;
+    return this.serial(()=>setDoc(this.gref(g.id),plain(g)).catch(()=>this.localPut(g)));
+  },
+  remove(id){
+    lsSet(LS_GAMES,lsGet(LS_GAMES,[]).filter(x=>x.id!==id));
+    if(this.cloud){const {deleteDoc}=this.fb;return this.serial(()=>deleteDoc(this.gref(id)).catch(()=>{}));}
+    return Promise.resolve();
+  },
+  async getCurrent(){
+    if(this.cloud){try{const {getDoc}=this.fb;const d=await getDoc(this.cref());if(d.exists())return d.data();}catch(e){}}
+    return lsGet(LS_CUR,null);
+  },
+  putCurrent(c){
+    if(!this.cloud){lsSet(LS_CUR,c);return;}
+    const {setDoc}=this.fb;
+    this.serial(()=>setDoc(this.cref(),plain(c)).catch(()=>lsSet(LS_CUR,c)));
+  },
+  clearCurrent(){
+    try{localStorage.removeItem(LS_CUR);}catch(e){}
+    if(this.cloud){const {deleteDoc}=this.fb;this.serial(()=>deleteDoc(this.cref()).catch(()=>{}));}
+  }
+};
+let GAMES=[];
+
+// ---------- Setting up and replaying games ----------
+function setupStart(userColor,odds,back){
+  back=back||STD_BACK;
+  const s=startState(back),W=userColor==="b"; // W = Morphy has White
+  const row=W?56:0; // Morphy's back rank
+  if(odds==="pawn")s.b[W?53:13]=null;
+  if(odds==="knight")s.b[row+back.indexOf("N")]=null;            // the knight nearest the a-file
+  if(odds==="rook"){s.b[row+back.indexOf("R")]=null;if(W)s.castle.Q=false;else s.castle.q=false;} // the queenside rook
+  if(odds==="queen")s.b[row+back.indexOf("Q")]=null;
+  return s;
+}
+function replay(userColor,odds,moves,back){
+  let s=setupStart(userColor,odds,back);const states=[s],recs=[];
+  for(const u of moves){
+    const all=legal(s),m=all.find(x=>uci(x)===u);if(!m)break;
+    recs.push({uci:u,san:san(s,m,all),from:m.from,to:m.to,white:s.turn==="w",num:s.full,prev:s});
+    s=make(s,m);states.push(s);
+  }
+  return {states,recs};
+}
+
+let G=null,MODE="play",R=null;
+const GALLERY={
+  open:["Morphy develops a piece and leans back, as if the game were already half decided.","Another piece joins the fight. He wastes no tempo.","Morphy opens a line toward your king. The gallery murmurs."],
+  sac:["He leaves a piece where you can take it. The gallery goes quiet. Is it a gift, or a trap?","Material is thrown aside like small change. Morphy wants your king, not your pawns.","A sacrifice! Someone at the back of the room drops a cane."],
+  check:["Check. He says it softly, almost apologetically.","Check, and the attack gathers momentum."],
+  castle:["Morphy tucks his king away. Now the rooks can speak.","He castles, quietly, the way you're supposed to."],
+  capture:["Morphy takes, and the board opens up.","A trade. He seems pleased with the open lines it leaves."],
+  youCap:["You win material. Morphy doesn't seem worried, which is worrying.","A capture! The gallery leans in to see whether you've been tricked."],
+  youCheck:["You give check! Morphy raises an eyebrow.","Check from you. A few onlookers applaud politely."],
+  youCastle:["You castle. Morphy nods, as if grading your homework."],
+  quiet:["Morphy studies the board, chin on his hand.","He makes his move without ceremony.","A small move, but nothing he plays is idle."]
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function say(kind){$("gallery").textContent=pick(GALLERY[kind]);}
+
+function freshGame(color,odds,level,back){
+  const eng=color==="w"?"b":"w";back=back||STD_BACK;
+  const g={id:"g"+Date.now()+Math.floor(Math.random()*1000),date:new Date().toISOString(),
+    s:setupStart(color,odds,back),hist:[],user:color,eng,sel:-1,over:false,overMsg:"",thinking:false,
+    level,odds,back,flip:color==="b",reps:{},takebacks:0,result:null,base:0,branchOf:null,branchAt:0};
+  g.reps[posKey(g.s)]=1;return g;
+}
+function gameRecord(type){
+  return {type:type||"game",id:G.id,date:G.date,userColor:G.user,level:G.level,odds:G.odds,
+    moves:G.hist.map(h=>h.uci),sans:G.hist.map(h=>h.san),result:G.result||"unfinished",
+    reason:G.overMsg||"",takebacks:G.takebacks,analysis:null,
+    back:G.back,branchOf:G.branchOf||null,branchAt:G.branchAt||0};
+}
+function userMoveCount(){return G?G.hist.slice(G.base||0).filter(h=>h.white===(G.user==="w")).length:0;}
+const isRated=g=>!g.branchOf;
+function storeGame(g){
+  const i=GAMES.findIndex(x=>x.id===g.id);
+  if(i>=0){if(GAMES[i].analysis&&!g.analysis)g.analysis=GAMES[i].analysis;GAMES[i]=g;}else GAMES.unshift(g);
+  Store.put(g);renderGamesList();renderProgress();
+}
+function saveCurrent(){if(G&&!G.over&&G.hist.length>(G.base||0))Store.putCurrent(gameRecord("current"));}
+
+function newGame(){
+  if(G&&!G.over&&userMoveCount()>=2){G.result="unfinished";G.overMsg="Left unfinished";storeGame(gameRecord());}
+  Store.clearCurrent();
+  let color=$("color").value;const tossed=color==="r";
+  if(tossed)color=Math.random()<.5?"w":"b";
+  const back=$("start").value==="960"?random960():STD_BACK;
+  G=freshGame(color,$("odds").value,+$("level").value,back);
+  const odds=G.odds;
+  let msg=odds==="none"?"An even game. Morphy offers his hand across the board.":"Morphy removes "+({pawn:"his f-pawn",knight:"his queen's knight",rook:"his queen's rook",queen:"his queen"})[odds]+" from the board with a little smile.";
+  if(back!==STD_BACK)msg="Morphy shuffles the back rank with a curious look. No opening books tonight. "+msg;
+  if(tossed)msg="The coin lands: you have "+(color==="w"?"White":"Black")+". "+msg;
+  $("gallery").textContent=msg;
+  showPane("play");
+  if(G.eng==="w")setTimeout(engineMove,450);
+}
+function resumeGame(cur){
+  if($("color").value!=="r")$("color").value=cur.userColor;
+  $("odds").value=cur.odds;$("level").value=String(cur.level);
+  G=freshGame(cur.userColor,cur.odds,cur.level,cur.back);G.id=cur.id;G.date=cur.date;G.takebacks=cur.takebacks||0;
+  G.branchOf=cur.branchOf||null;G.branchAt=cur.branchAt||0;G.base=G.branchAt;
+  const {states,recs}=replay(cur.userColor,cur.odds,cur.moves||[],cur.back);
+  G.hist=recs;G.s=states[states.length-1];G.reps={};for(const st of states){const k=posKey(st);G.reps[k]=(G.reps[k]||0)+1;}
+  $("gallery").textContent="Your unfinished game is set back up, just as you left it.";
+  render();
+  if(G.s.turn===G.eng)setTimeout(engineMove,450);
+}
+
+// ---------- Drawing the board ----------
+const SQ=[];
+function buildBoard(){
+  const board=$("board");board.innerHTML="";SQ.length=0;
+  for(let v=0;v<64;v++){const btn=document.createElement("button");const sp=document.createElement("span");btn.appendChild(sp);
+    btn.addEventListener("click",()=>clickSq(+btn.dataset.i));board.appendChild(btn);SQ.push({btn,sp});}
+}
+const clickTo=m=>m.castle&&m.c960?m.rookFrom:m.to;
+function drawBoard(s,last,sel,targets,flip,alt){
+  if(!SQ.length)buildBoard();
+  const ck=inCheck(s,s.turn==="w")?kingSq(s.b,s.turn==="w"):-1;
+  for(let v=0;v<64;v++){
+    const i=flip?63-v:v,r=i>>3,c=i&7;const {btn,sp}=SQ[v];
+    btn.className="sq "+((r+c)%2?"d":"l");btn.dataset.i=i;
+    const p=s.b[i];
+    btn.setAttribute("aria-label",sqName(i)+(p?" "+(isW(p)?"white ":"black ")+({k:"king",q:"queen",r:"rook",b:"bishop",n:"knight",p:"pawn"})[p.toLowerCase()]:""));
+    if(last&&(last.from===i||last.to===i))btn.classList.add("last");
+    if(i===sel)btn.classList.add("sel");
+    if(i===ck)btn.classList.add("chk");
+    if(alt&&(alt.from===i||alt.to===i))btn.classList.add("alt");
+    const tm=targets.find(m=>clickTo(m)===i);if(tm)btn.classList.add(tm.cap?"cap":"mv");
+    sp.className=p?"pc "+(isW(p)?"w":"b"):"pc";sp.textContent=p?GLYPH[p.toLowerCase()]+"\uFE0E":"";
+  }
+  const files=flip?"hgfedcba":"abcdefgh";
+  $("files").innerHTML=[...files].map(f=>"<span>"+f+"</span>").join("");
+  $("ranks").innerHTML=[...Array(8)].map((_,k)=>"<span>"+(flip?k+1:8-k)+"</span>").join("");
+}
+function render(){
+  if(MODE==="review"&&R){renderReview();return;}
+  const s=G.s;
+  const ms=G.sel>=0?legal(s).filter(m=>m.from===G.sel):[];
+  drawBoard(s,G.hist.length?G.hist[G.hist.length-1]:null,G.sel,ms,G.flip,null);
+  let html="";for(let k=0;k<G.hist.length;k++){const h=G.hist[k];
+    if(h.white){html+='<span class="n">'+h.num+'.</span><span>'+h.san+'</span>';if(k===G.hist.length-1)html+="<span></span>";}
+    else{if(k===0)html+='<span class="n">'+h.num+'.</span><span>…</span>';html+="<span>"+h.san+"</span>";}}
+  $("moves").innerHTML=html;$("moves").scrollTop=1e6;
+  const t=tally();
+  $("record").textContent="Your record against Morphy: "+t.w+" won, "+t.l+" lost, "+t.d+" drawn";
+  const st=$("status");
+  if(G.overMsg&&G.over)st.textContent=G.overMsg;
+  else if(G.thinking)st.textContent="Morphy is considering his move…";
+  else st.textContent=(G.s.turn===G.user?"Your move":"Morphy's move")+(inCheck(G.s,G.s.turn==="w")?". You are in check.":".");
+  $("undo").disabled=G.thinking||!G.hist.slice(G.base||0).some(x=>x.white===(G.user==="w"));
+  $("resign").disabled=G.over||G.thinking;
+}
+function tally(){const t={w:0,l:0,d:0};for(const g of GAMES)if(isRated(g)&&t[g.result]!==undefined)t[g.result]++;return t;}
+
+// ---------- Playing ----------
+function clickSq(i){
+  if(MODE==="review")return;
+  if(G.over||G.thinking||G.s.turn!==G.user)return;
+  const s=G.s,p=s.b[i];
+  if(G.sel>=0){
+    const cands=legal(s).filter(m=>m.from===G.sel&&clickTo(m)===i);
+    if(cands.length){if(cands[0].promo){askPromo(cands);return;}playMove(cands[0],true);return;}
+  }
+  if(p&&(isW(p)===(G.user==="w")))G.sel=(G.sel===i)?-1:i;else G.sel=-1;
+  render();
+}
+function askPromo(cands){
+  const o=$("promoOpts");o.innerHTML="";
+  for(const t of["q","r","b","n"]){const b=document.createElement("button");b.textContent=GLYPH[t]+"\uFE0E";
+    b.style.color=G.user==="w"?"#FBF6EA":"#1C120F";if(G.user==="w")b.style.textShadow="0 0 1px #2A1A16,0 0 1px #2A1A16";
+    b.setAttribute("aria-label",({q:"Queen",r:"Rook",b:"Bishop",n:"Knight"})[t]);
+    b.onclick=()=>{$("promoOverlay").classList.remove("on");playMove(cands.find(m=>m.promo===t),true);};o.appendChild(b);}
+  $("promoOverlay").classList.add("on");o.firstChild.focus();
+}
+function playMove(m,byUser){
+  const s=G.s,all=legal(s);
+  const rec={uci:uci(m),san:san(s,m,all),from:m.from,to:m.to,white:s.turn==="w",num:s.full,prev:s};
+  G.s=make(s,m);G.hist.push(rec);G.sel=-1;
+  const k=posKey(G.s);G.reps[k]=(G.reps[k]||0)+1;
+  const givesCheck=inCheck(G.s,G.s.turn==="w");
+  if(byUser){
+    if(m.castle)say("youCastle");else if(givesCheck)say("youCheck");else if(m.cap)say("youCap");
+  }else{
+    const t=m.piece.toLowerCase();
+    const hangs=attacked(G.s.b,m.to,G.s.turn==="w")&&!attacked(G.s.b,m.to,G.s.turn!=="w")&&t!=="p";
+    const dumped=hangs&&VAL[t]>(m.cap?VAL[m.cap.toLowerCase()]:0);
+    if(dumped)say("sac");else if(givesCheck)say("check");else if(m.castle)say("castle");else if(m.cap)say("capture");
+    else if(G.hist.length<20&&(t==="n"||t==="b"))say("open");else if(Math.random()<.35)say("quiet");
+  }
+  checkEnd();
+  if(!G.over)saveCurrent();
+  render();
+  if(!G.over&&G.s.turn===G.eng)setTimeout(engineMove,250);
+}
+function finishGame(res,msg){
+  G.over=true;G.overMsg=msg;G.result=res;
+  storeGame(gameRecord());Store.clearCurrent();
+  $("gallery").textContent=res==="w"?"The gallery rises to its feet. Morphy smiles and offers his hand. Well played.":res==="l"?"Morphy resets the pieces, gracious as ever, and asks if you'd care for another. This game is saved under My games.":"Morphy shrugs pleasantly. A draw against him is no small thing.";
+}
+function checkEnd(){
+  const s=G.s,ms=legal(s);
+  if(!ms.length){
+    if(inCheck(s,s.turn==="w")){const res=s.turn===G.user?"l":"w";finishGame(res,res==="w"?"Checkmate! You've beaten Paul Morphy.":"Checkmate. Morphy wins.");}
+    else finishGame("d","Stalemate. The game is drawn.");
+  }else if(s.half>=100)finishGame("d","Fifty moves without a capture or pawn move. Drawn.");
+  else if(G.reps[posKey(s)]>=3)finishGame("d","The same position three times. Drawn by repetition.");
+  else{const rest=s.b.filter(p=>p&&p.toLowerCase()!=="k");
+    if(!rest.length||(rest.length===1&&"nNbB".includes(rest[0])))finishGame("d","Not enough material to mate. Drawn.");}
+}
+function engineMove(){
+  if(G.over||G.s.turn!==G.eng)return;
+  G.thinking=true;render();
+  setTimeout(()=>{
+    if(G.over||G.s.turn!==G.eng){G.thinking=false;render();return;}
+    setEngineSide(G.eng==="w");
+    let m=null;const s=G.s,ms=legal(s);
+    const bk=G.back===STD_BACK&&!G.branchOf?BOOK[G.hist.map(h=>h.uci).join(" ")]:null;
+    if(bk&&G.level>=1){const u=pick(bk);m=ms.find(x=>uci(x)===u)||null;}
+    if(!m)m=chooseMove(s,G.level);
+    G.thinking=false;
+    if(m)playMove(m,false);else render();
+  },60);
+}
+function undo(){
+  const base=G.base||0;
+  if(G.thinking||G.hist.length<=base)return;
+  // find how far back to go: the last position where it was your move, not before the starting point
+  let n=G.hist.length;
+  do{n--;}while(n>base&&G.hist[n].white!==(G.user==="w"));
+  if(G.hist[n].white!==(G.user==="w"))return;
+  const wasOver=G.over;
+  while(G.hist.length>n){const h=G.hist.pop();const k=posKey(G.s);G.reps[k]--;G.s=h.prev;}
+  if(wasOver){
+    // the finished game was saved; reopening it removes that result
+    GAMES=GAMES.filter(x=>x.id!==G.id);Store.remove(G.id);renderGamesList();renderProgress();
+    G.over=false;G.overMsg="";G.result=null;
+  }
+  G.takebacks++;G.sel=-1;
+  $("gallery").textContent="Morphy courteously allows the take-back. In 1858 he allowed far worse.";
+  if(G.hist.length>base)saveCurrent();else Store.clearCurrent();
+  render();
+  if(G.s.turn===G.eng)setTimeout(engineMove,300);
+}
+
+// ---------- Panes ----------
+function showPane(name){
+  const map={play:"panePlay",games:"paneGames",review:"paneReview",progress:"paneProgress"};
+  for(const [k,id] of Object.entries(map))$(id).hidden=k!==name;
+  const tab=name==="review"?"games":name;
+  for(const [t,id] of [["play","tabPlay"],["games","tabGames"],["progress","tabProgress"]])$(id).setAttribute("aria-selected",String(t===tab));
+  if(name!=="review"&&R){R.cancel=true;R=null;}
+  MODE=name==="review"?"review":"play";
+  if(name==="games")renderGamesList();
+  if(name==="progress")renderProgress();
+  render();
+}
+function fmtDate(iso){try{return new Date(iso).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});}catch(e){return iso.slice(0,10);}}
+function gameTitle(g){
+  const base=resultWord(g.result)+" against “"+LEVEL_NAMES[g.level]+"”";
+  return (g.branchOf?"Played on: ":"")+base+(g.back&&g.back!==STD_BACK?" (Fischer Random)":"");
+}
+function resultWord(r){return r==="w"?"Won":r==="l"?"Lost":r==="d"?"Drew":"Unfinished";}
+function renderGamesList(){
+  const ul=$("gameList");if(!ul)return;
+  ul.innerHTML="";
+  if(!GAMES.length){ul.innerHTML='<li><p class="empty">No saved games yet. Finish a game, or resign one, and it will show up here.</p></li>';}
+  for(const g of GAMES){
+    const li=document.createElement("li"),b=document.createElement("button");
+    b.className=g.result==="w"?"w":g.result==="l"?"l":g.result==="d"?"d":"";
+    const moves=Math.ceil((g.moves||[]).length/2);
+    let m=fmtDate(g.date)+", as "+(g.userColor==="w"?"White":"Black")+", "+moves+" moves, "+ODDS_NAMES[g.odds];
+    if(g.analysis){m+=", accuracy "+g.analysis.acc.user+"%";const br=g.analysis.counts.user.brilliant||0;if(br)m+=", "+br+" brilliant move"+(br>1?"s":"");}
+    b.innerHTML='<span class="t"></span><span class="m"></span>';
+    b.querySelector(".t").textContent=gameTitle(g);
+    b.querySelector(".m").textContent=m;
+    b.onclick=()=>openReview(g.id);
+    li.appendChild(b);ul.appendChild(li);
+  }
+  $("storeNote").textContent=Store.cloud?"Signed in as "+(Store.email||"you")+". Your games are saved to your account, so they follow you to any device.":"Not signed in. Games are saved in this browser only, and clearing your browsing data will remove them.";
+  $("signOutBtn").hidden=!Store.cloud;$("signInBtn").hidden=Store.cloud||!Store.configured;
+}
+
+// ---------- Review ----------
+function openReview(id){
+  const g=GAMES.find(x=>x.id===id);if(!g)return;
+  const {states,recs}=replay(g.userColor,g.odds,g.moves||[],g.back);
+  R={g,states,recs,idx:recs.length,flip:g.userColor==="b",cancel:false,running:false,delArm:false};
+  showPane("review");
+}
+function evalText(cp){
+  if(cp>=1400)return "a forced win";
+  if(cp<=-1400)return "a forced loss";
+  const v=(cp/100).toFixed(1);return (cp>0?"+":cp<0?"−":"")+v.replace("-","");
+}
+function renderReview(){
+  const {g,states,recs,idx}=R,a=g.analysis;
+  const last=idx>0?recs[idx-1]:null;
+  let alt=null;
+  if(a&&idx>0&&a.best[idx-1]&&a.best[idx-1]!==recs[idx-1].uci&&/inaccuracy|mistake|blunder/.test(a.tag[idx-1])){const bu=a.best[idx-1];alt={from:sqIndex(bu.slice(0,2)),to:sqIndex(bu.slice(2,4))};}
+  drawBoard(states[idx],last,-1,[],R.flip,alt);
+  $("status").textContent=idx===0?"Reviewing: the starting position.":"Reviewing: move "+Math.ceil(idx/2)+(idx===recs.length?", the final position.":".");
+  $("rvTitle").textContent=gameTitle(g);
+  $("rvMeta").textContent=fmtDate(g.date)+". You played "+(g.userColor==="w"?"White":"Black")+" with "+ODDS_NAMES[g.odds]+"."+(g.back&&g.back!==STD_BACK?" Fischer Random start.":"")+(g.branchOf?" Played on from move "+Math.ceil(g.branchAt/2)+" of an earlier game; not counted in your record or rating.":"")+(g.takebacks?" Take-backs used: "+g.takebacks+".":"")+(g.reason?" "+g.reason:"");
+  const st=states[idx],over=!legal(st).length;
+  $("rvPlayOn").disabled=over;
+  $("rvPlayNote").textContent=over?"The game is over at this point, so there's nothing to play on from.":"“Play on from here” starts a new game from the position on the board, with you on the same side"+(st.turn===(g.userColor==="w"?"w":"b")?" and your move.":". It's Morphy's move first.");
+  // note on the move just played
+  let note="";
+  if(idx===0)note="The starting position. Step forward with the arrows, or your keyboard's arrow keys.";
+  else{
+    const r=recs[idx-1],k=idx-1,mine=r.white===(g.userColor==="w");
+    const who=mine?"You":"Morphy",label=r.num+(r.white?". ":"… ")+r.san;
+    if(!a)note=who+" played "+label+". Analyze the game to see how each move rated.";
+    else{
+      const tag=a.tag[k];
+      const words={brilliant:"a brilliant move! A piece sacrifice that holds up",great:"a great move, the only one that kept the position together",best:"the best move",good:"a good move",inaccuracy:"an inaccuracy",mistake:"a mistake",blunder:"a blunder"}[tag];
+      note=who+" played "+label+", "+words+".";
+      if(a.best[k]&&a.best[k]!==r.uci&&/inaccuracy|mistake|blunder/.test(tag))note+=" Better was "+a.bestSan[k]+" (outlined in gold).";
+      const sgn=mine?1:-1,u0=sgn*a.before[k],u1=sgn*a.after[k];
+      if(mine||!/best|great|brilliant/.test(tag))note+=" Your position: "+evalText(u0)+" with the best move, "+evalText(u1)+" after the move played.";
+    }
+  }
+  $("rvNote").textContent=note;
+  // move list
+  let html="";
+  for(let k=0;k<recs.length;k++){const r=recs[k];
+    const tag=a?a.tag[k]:"";const mark=tag==="brilliant"?"!!":tag==="great"?"!":tag==="blunder"?"??":tag==="mistake"?"?":tag==="inaccuracy"?"?!":"";
+    const btn='<button data-k="'+(k+1)+'" class="'+(k+1===idx?"cur ":"")+(tag?"tg-"+tag:"")+'">'+r.san+mark+'</button>';
+    if(r.white){html+='<span class="n">'+r.num+'.</span>'+btn;if(k===recs.length-1)html+="<span></span>";}
+    else{if(k===0)html+='<span class="n">'+r.num+'.</span><span></span>';html+=btn;}
+  }
+  const mv=$("rvMoves");mv.innerHTML=html;
+  mv.querySelectorAll("button").forEach(b=>b.onclick=()=>{R.idx=+b.dataset.k;render();});
+  const cur=mv.querySelector(".cur");if(cur)cur.scrollIntoView({block:"nearest"});
+  // graph
+  $("rvGraph").innerHTML=a?graphSvg(a.evalW.map(v=>g.userColor==="w"?v:-v),idx):"";
+  const svg=$("rvGraph").querySelector("svg");
+  if(svg)svg.onclick=e=>{const rc=svg.getBoundingClientRect();const n=a.evalW.length-1;R.idx=Math.max(0,Math.min(n,Math.round((e.clientX-rc.left)/rc.width*n)));render();};
+  // summary
+  const fresh=a&&a.v>=3;
+  $("rvAnalyze").hidden=fresh;$("rvAnalyze").disabled=R.running;
+  $("rvAnalyze").textContent=a&&!fresh?"Analyze again to find brilliant moves":"Analyze this game";
+  $("rvDelete").textContent=R.delArm?"Tap again to delete":"Delete game";
+  $("rvSummary").innerHTML=a?summaryHtml(a):"";
+}
+function sqIndex(n){return (8-(+n[1]))*8+"abcdefgh".indexOf(n[0]);}
+function graphSvg(ev,idx){
+  const W=300,H=90,n=ev.length-1||1;
+  const y=v=>H/2-Math.max(-800,Math.min(800,v))/800*(H/2-6);
+  const pts=ev.map((v,i)=>(i/n*W).toFixed(1)+","+y(v).toFixed(1)).join(" ");
+  const x=(idx/n*W).toFixed(1);
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="How your position changed over the game. Higher is better for you.">'+
+    '<polygon points="0,'+H/2+' '+pts+' '+W+','+H/2+'" fill="var(--hl)"/>'+
+    '<line x1="0" x2="'+W+'" y1="'+H/2+'" y2="'+H/2+'" stroke="var(--rule)"/>'+
+    '<polyline points="'+pts+'" fill="none" stroke="var(--velvet)" stroke-width="1.6"/>'+
+    '<line x1="'+x+'" x2="'+x+'" y1="0" y2="'+H+'" stroke="var(--gilt)" stroke-width="1.5"/>'+
+    '<text x="4" y="12" font-size="10" fill="var(--muted)">better for you</text>'+
+    '<text x="4" y="'+(H-4)+'" font-size="10" fill="var(--muted)">better for Morphy</text></svg>';
+}
+function summaryHtml(a){
+  const c=a.counts;
+  return '<div class="sumgrid"><span class="h"></span><span class="h">You</span><span class="h">Morphy</span>'+
+    '<span>Accuracy</span><span>'+a.acc.user+'%</span><span>'+a.acc.morphy+'%</span>'+
+    '<span class="tg-brilliant">Brilliant moves (!!)</span><span>'+c.user.brilliant+'</span><span>'+c.morphy.brilliant+'</span>'+
+    '<span class="tg-great">Great moves (!)</span><span>'+c.user.great+'</span><span>'+c.morphy.great+'</span>'+
+    '<span class="tg-inaccuracy">Inaccuracies</span><span>'+c.user.inaccuracy+'</span><span>'+c.morphy.inaccuracy+'</span>'+
+    '<span class="tg-mistake">Mistakes</span><span>'+c.user.mistake+'</span><span>'+c.morphy.mistake+'</span>'+
+    '<span class="tg-blunder">Blunders</span><span>'+c.user.blunder+'</span><span>'+c.morphy.blunder+'</span>'+
+    '<span>Average loss per move</span><span>'+a.acpl.user+'</span><span>'+a.acpl.morphy+'</span></div>'+
+    '<p class="small">Average loss is in hundredths of a pawn. Lower is better.</p>';
+}
+
+// ---------- Analysis ----------
+const CLAMP=1500;
+const clampCp=v=>Math.max(-CLAMP,Math.min(CLAMP,v));
+// Scores the best move and the move actually played at the same depth, so they compare fairly.
+function rootSearch(s,playedUci,cd){
+  useQ=true;qMax=4;setEngineSide(null);QCHECKS=3;
+  try{return rootSearchInner(s,playedUci,cd||2);}finally{QCHECKS=0;}
+}
+function rootSearchInner(s,playedUci,cd){
+  const ms=orderMoves(legal(s));
+  if(!ms.length)return {score:inCheck(s,s.turn==="w")?-CLAMP:0,move:null,played:null};
+  let alpha=-MATE-1,best=ms[0];
+  for(const m of ms){const sc=-negamax(make(s,m),cd,-MATE-1,-alpha,1);if(sc>alpha){alpha=sc;best=m;}}
+  let played=alpha,second=null;
+  if(playedUci&&uci(best)!==playedUci){const pm=ms.find(m=>uci(m)===playedUci);if(pm)played=-negamax(make(s,pm),cd,-MATE-1,MATE+1,1);}
+  else if(ms.length>1){ // how good was the next-best option? (spots "only moves")
+    let a2=-MATE-1;for(const m of ms){if(m===best)continue;const sc=-negamax(make(s,m),cd,-MATE-1,-a2,1);if(sc>a2)a2=sc;}
+    second=clampCp(a2);
+  }
+  return {score:clampCp(alpha),move:best,played:clampCp(played),second,count:ms.length};
+}
+// A real sacrifice: a piece (not a pawn) left where the opponent can win at least two pawns' worth by taking it.
+function isSacrifice(s,m){
+  const t=(m.promo||m.piece).toLowerCase();if(t==="p"||t==="k")return false;
+  const v=VAL[t],got=m.cap?VAL[m.cap.toLowerCase()]:0;
+  if(v-got<200)return false;
+  const after=make(s,m);
+  const takers=legal(after,true).filter(x=>x.to===m.to);
+  if(!takers.length)return false;
+  const cheapest=Math.min(...takers.map(x=>VAL[x.piece.toLowerCase()]||0));
+  const defended=attacked(after.b,m.to,s.turn==="w");
+  return !defended||v-cheapest>=200;
+}
+const winPct=cp=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
+async function analyzeGame(g,onProg,isCancelled){
+  const {states,recs}=replay(g.userColor,g.odds,g.moves||[],g.back);
+  const N=recs.length,score=[],playedSc=[],secondSc=[],moveCount=[],best=[],bestSan=[];
+  for(let i=0;i<N;i++){
+    if(isCancelled&&isCancelled())return null;
+    await sleep(0);
+    let r=rootSearch(states[i],recs[i].uci);
+    // before calling something a mistake, look one move deeper to make sure
+    if(r.score-r.played>10&&winPct(r.score)-winPct(r.played)>=10){await sleep(0);r=rootSearch(states[i],recs[i].uci,3);}
+    score.push(r.score);playedSc.push(r.played);secondSc.push(r.second);moveCount.push(r.count);best.push(r.move?uci(r.move):null);bestSan.push(r.move?san(states[i],r.move,legal(states[i])):null);
+    onProg&&onProg(i+1,N);
+  }
+  // evalW[0] = start; evalW[k+1] = after move k (White's point of view)
+  const wv=(v,i)=>states[i].turn==="w"?v:-v;
+  const evalW=[N?wv(score[0],0):0].concat(playedSc.map((v,i)=>wv(v,i)));
+  const tag=[],loss=[];
+  const acc={user:[],morphy:[]},cpl={user:[],morphy:[]};
+  const counts={user:{brilliant:0,great:0,inaccuracy:0,mistake:0,blunder:0},morphy:{brilliant:0,great:0,inaccuracy:0,mistake:0,blunder:0}};
+  for(let k=0;k<N;k++){
+    const before=score[k],after=playedSc[k];
+    let l=Math.max(0,before-after);if(recs[k].uci===best[k])l=0;
+    const drop=Math.max(0,winPct(before)-winPct(after));
+    let t=recs[k].uci===best[k]||l<=10?"best":"good";
+    if(l>10){if(drop>=15)t="blunder";else if(drop>=10)t="mistake";else if(drop>=5)t="inaccuracy";}
+    if(t==="best"){
+      const m=legal(states[k]).find(x=>uci(x)===recs[k].uci);
+      // brilliant: a sound sacrifice, when the position wasn't already won anyway
+      if(m&&isSacrifice(states[k],m)&&after>=-50&&(before<600||(after>=1400&&(secondSc[k]===null||secondSc[k]<1400))))t="brilliant";
+      // great: the only move that kept things together; everything else was much worse
+      else if(recs[k].uci===best[k]&&secondSc[k]!==null&&moveCount[k]>1&&winPct(after)-winPct(secondSc[k])>=10)t="great";
+    }
+    tag.push(t);loss.push(Math.round(l));
+    const who=recs[k].white===(g.userColor==="w")?"user":"morphy";
+    const ma=Math.min(100*Math.exp(-0.07*drop),100*Math.exp(-Math.min(l,1000)/200));
+    acc[who].push(ma);cpl[who].push(Math.min(l,1000));
+    if(counts[who][t]!==undefined)counts[who][t]++;
+  }
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  return {v:3,evalW:evalW.map(Math.round),before:score.map(Math.round),after:playedSc.map(Math.round),best,bestSan,tag,loss,
+    acc:{user:Math.round(avg(acc.user)),morphy:Math.round(avg(acc.morphy))},
+    acpl:{user:Math.round(avg(cpl.user)),morphy:Math.round(avg(cpl.morphy))},counts};
+}
+async function runReviewAnalysis(){
+  if(!R||R.running)return;
+  const me=R;me.running=true;$("rvBar").hidden=false;render();
+  const a=await analyzeGame(me.g,(i,n)=>{if(R===me){$("rvBar").firstChild.style.width=(i/n*100)+"%";$("rvProg").textContent="Analyzing position "+i+" of "+n+"…";}},()=>me.cancel);
+  me.running=false;
+  if(!a)return;
+  me.g.analysis=a;storeGame(me.g);
+  if(R===me){$("rvBar").hidden=true;$("rvProg").textContent="";render();}
+}
+let ALLRUN=false;
+async function analyzeAll(){
+  if(ALLRUN)return;
+  const todo=GAMES.filter(g=>(!g.analysis||g.analysis.v<3)&&(g.moves||[]).length>=4);
+  if(!todo.length){$("allProg").textContent="Every saved game has already been analyzed.";return;}
+  ALLRUN=true;$("analyzeAll").disabled=true;$("allBar").hidden=false;
+  for(let j=0;j<todo.length;j++){
+    const g=todo[j];
+    const a=await analyzeGame(g,(i,n)=>{$("allBar").firstChild.style.width=((j+i/n)/todo.length*100)+"%";$("allProg").textContent="Analyzing game "+(j+1)+" of "+todo.length+"…";});
+    if(a){g.analysis=a;storeGame(g);}
+  }
+  ALLRUN=false;$("analyzeAll").disabled=false;$("allBar").hidden=true;$("allProg").textContent="Done. All saved games are analyzed.";
+  renderProgress();
+}
+
+// ---------- Progress & rating ----------
+function ratingEstimate(){
+  const fin=GAMES.filter(g=>isRated(g)&&(g.result==="w"||g.result==="l"||g.result==="d"));
+  let perf=null;
+  if(fin.length){
+    const opp=fin.map(g=>Math.max(200,LEVEL_RATING[g.level]-ODDS_ADJ[g.odds]));
+    const avg=opp.reduce((a,b)=>a+b,0)/fin.length;
+    const W=fin.filter(g=>g.result==="w").length,L=fin.filter(g=>g.result==="l").length;
+    perf=avg+400*(W-L)/fin.length;
+  }
+  const an=GAMES.filter(g=>isRated(g)&&g.analysis);
+  let accR=null;
+  if(an.length){const acpl=an.reduce((s,g)=>s+g.analysis.acpl.user,0)/an.length;accR=3000*Math.exp(-0.016*acpl);}
+  const clampR=v=>Math.max(300,Math.min(2400,v));
+  if(perf===null&&accR===null)return null;
+  let est=perf!==null&&accR!==null?(perf+accR)/2:(perf!==null?perf:accR);
+  est=Math.round(clampR(est)/25)*25;
+  const n=Math.max(fin.length,an.length);
+  const spread=n<3?350:n<8?250:n<20?175:125;
+  return {est,lo:Math.max(100,est-spread),hi:est+spread,perf:perf!==null?Math.round(clampR(perf)):null,accR:accR!==null?Math.round(clampR(accR)):null,n,fin:fin.length,an:an.length};
+}
+function renderProgress(){
+  const rb=$("ratingBox"),sb=$("statsBox");if(!rb)return;
+  const r=ratingEstimate();
+  if(!r)rb.innerHTML='<p class="empty">Finish a game against Morphy to get your first estimate.</p>';
+  else{
+    rb.innerHTML='<p class="bigrating">About '+r.est+'</p><p class="small">Likely somewhere between '+r.lo+' and '+r.hi+'.'+(r.n<5?' This is a first guess; it will settle down after a handful more games.':'')+'</p>'+
+      '<p class="small">From your results: '+(r.perf!==null?r.perf:'no finished games yet')+'. From the quality of your moves: '+(r.accR!==null?r.accR:'analyze a game to include this')+'.</p>';
+  }
+  const t=tally();
+  let h='<p style="margin:0 0 6px">'+t.w+' won, '+t.l+' lost, '+t.d+' drawn.</p>';
+  h+='<div class="sumgrid" style="grid-template-columns:1fr auto auto auto"><span class="h">Morphy\'s mood</span><span class="h">Won</span><span class="h">Lost</span><span class="h">Drew</span>';
+  for(let L=0;L<4;L++){const gs=GAMES.filter(g=>isRated(g)&&g.level===L);if(!gs.length)continue;
+    h+='<span>'+LEVEL_NAMES[L]+'</span><span>'+gs.filter(g=>g.result==="w").length+'</span><span>'+gs.filter(g=>g.result==="l").length+'</span><span>'+gs.filter(g=>g.result==="d").length+'</span>';}
+  h+='</div>';
+  const an=GAMES.filter(g=>isRated(g)&&g.analysis).slice().reverse();
+  if(an.length){
+    const avgAcc=Math.round(an.reduce((s,g)=>s+g.analysis.acc.user,0)/an.length);
+    const blun=(an.reduce((s,g)=>s+g.analysis.counts.user.blunder,0)/an.length).toFixed(1);
+    const bril=an.reduce((s,g)=>s+(g.analysis.counts.user.brilliant||0),0),great=an.reduce((s,g)=>s+(g.analysis.counts.user.great||0),0);
+    h+='<p style="margin:12px 0 0">Average accuracy: '+avgAcc+'%. Blunders per game: '+blun+'.</p>';
+    h+='<p style="margin:6px 0 0"><span class="tg-brilliant">Brilliant moves so far: '+bril+'.</span> <span class="tg-great">Great moves: '+great+'.</span></p>';
+    if(an.length>=4){const half=Math.floor(an.length/2);
+      const early=an.slice(0,half).reduce((s,g)=>s+g.analysis.acc.user,0)/half,late=an.slice(half).reduce((s,g)=>s+g.analysis.acc.user,0)/(an.length-half);
+      const d=Math.round(late-early);
+      h+='<p class="small">'+(d>=2?'Your recent games are '+d+' points more accurate than your earlier ones.':d<=-2?'Your recent games are '+(-d)+' points less accurate than your earlier ones.':'Your accuracy has been steady.')+'</p>';}
+    if(an.length>=2){
+      const W=300,H=60,n=an.length-1;
+      const pts=an.map((g,i)=>(i/n*W).toFixed(1)+","+(H-4-g.analysis.acc.user/100*(H-8)).toFixed(1)).join(" ");
+      h+='<div class="graph"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Your accuracy, game by game, oldest first"><polyline points="'+pts+'" fill="none" stroke="var(--velvet)" stroke-width="1.8"/><text x="4" y="11" font-size="10" fill="var(--muted)">accuracy, oldest to newest</text></svg></div>';
+    }
+  }else if(GAMES.length)h+='<p class="small" style="margin-top:12px">Analyze your games to see accuracy and blunder trends.</p>';
+  sb.innerHTML=h;
+  const todo=GAMES.filter(g=>(!g.analysis||g.analysis.v<3)&&(g.moves||[]).length>=4).length;
+  $("analyzeAll").hidden=!todo&&!ALLRUN;
+  if(!ALLRUN)$("analyzeAll").textContent="Analyze all unanalyzed games ("+todo+")";
+}
+
+// ---------- Wiring ----------
+$("newGame").onclick=newGame;
+$("undo").onclick=undo;
+$("resign").onclick=()=>{if(G.over||G.thinking)return;if(!G.hist.length){$("gallery").textContent="No moves yet, so there's nothing to resign. Start whenever you're ready.";return;}finishGame("l","You resigned. Morphy wins.");$("gallery").textContent="Morphy bows slightly. There's no shame in it; nearly all of Europe did the same.";render();};
+$("tabPlay").onclick=()=>showPane("play");
+$("tabGames").onclick=()=>showPane("games");
+$("tabProgress").onclick=()=>showPane("progress");
+$("rvBack").onclick=()=>showPane("games");
+$("rvFirst").onclick=()=>{R.idx=0;render();};
+$("rvPrev").onclick=()=>{R.idx=Math.max(0,R.idx-1);render();};
+$("rvNext").onclick=()=>{R.idx=Math.min(R.recs.length,R.idx+1);render();};
+$("rvLast").onclick=()=>{R.idx=R.recs.length;render();};
+$("rvAnalyze").onclick=runReviewAnalysis;
+$("rvDelete").onclick=()=>{
+  if(!R)return;
+  if(!R.delArm){R.delArm=true;render();setTimeout(()=>{if(R&&R.delArm){R.delArm=false;render();}},4000);return;}
+  const id=R.g.id;GAMES=GAMES.filter(x=>x.id!==id);Store.remove(id);showPane("games");
+};
+$("analyzeAll").onclick=analyzeAll;
+$("rvPlayOn").onclick=()=>{
+  if(!R)return;
+  const g=R.g,idx=R.idx;
+  if(!legal(R.states[idx]).length)return;
+  if(G&&!G.over&&userMoveCount()>=2){G.result="unfinished";G.overMsg="Left unfinished";storeGame(gameRecord());}
+  Store.clearCurrent();
+  G=freshGame(g.userColor,g.odds,g.level,g.back);
+  G.branchOf=g.id;G.branchAt=idx;G.base=idx;
+  G.hist=R.recs.slice(0,idx);G.s=R.states[idx];
+  G.reps={};for(const st of R.states.slice(0,idx+1)){const k=posKey(st);G.reps[k]=(G.reps[k]||0)+1;}
+  $("gallery").textContent="Morphy sets the pieces back as they stood after move "+Math.max(1,Math.ceil(idx/2))+". “Shall we see how it might have gone?”";
+  showPane("play");
+  if(G.s.turn===G.eng)setTimeout(engineMove,450);
+};
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")$("promoOverlay").classList.remove("on");
+  if(MODE==="review"&&R&&!/SELECT|INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+    if(e.key==="ArrowLeft"){R.idx=Math.max(0,R.idx-1);render();e.preventDefault();}
+    if(e.key==="ArrowRight"){R.idx=Math.min(R.recs.length,R.idx+1);render();e.preventDefault();}
+  }
+});
+
+// ---------- Board size (fixed; only recalculated when the window changes) ----------
+const root=document.documentElement;
+function sizeBoard(){
+  const fs=root.classList.contains("fs"),W=window.innerWidth,H=window.innerHeight;
+  const stacked=W<=860;
+  let w=stacked?W-32:Math.min(W,fs?99999:1100)-40-340-24;
+  let bs=Math.min(w,fs?H-170:640);
+  bs=Math.max(240,Math.floor(bs/8)*8);
+  root.style.setProperty("--bs",bs+"px");
+}
+let rsT=0;window.addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(sizeBoard,150);});
+// ---------- Full screen ----------
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function syncFs(){const on=!!fsEl();root.classList.toggle("fs",on);sizeBoard();$("fsBtn").textContent=on?"Exit full screen":"Full screen";$("fsBtn").setAttribute("aria-pressed",on);}
+document.addEventListener("fullscreenchange",syncFs);document.addEventListener("webkitfullscreenchange",syncFs);
+$("fsBtn").onclick=async()=>{
+  $("fsNote").textContent="";
+  try{
+    if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+    const req=root.requestFullscreen||root.webkitRequestFullscreen;
+    if(!req)throw new Error("unsupported");
+    await req.call(root);
+  }catch(e){
+    $("fsNote").textContent="This window won't allow full screen. Open the game's link in its own browser tab, then press F11 (Windows) or Ctrl+Cmd+F (Mac).";
+  }
+};
+
+// ---------- Sign-in dialog ----------
+let emailWaiter=null;
+function signInMessage(t){$("siMsg").textContent=t;}
+function openSignIn(mode){
+  $("siMsg").textContent="";
+  if(mode==="finish"){$("siText").textContent="Type the email you asked for the link with, to finish signing in.";$("siSend").textContent="Finish signing in";}
+  else{$("siText").textContent="Type your email and we'll send you a sign-in link. Tap the link on this same device and you're in. No password needed.";$("siSend").textContent="Send my sign-in link";}
+  $("signInOverlay").classList.add("on");setTimeout(()=>$("siEmail").focus(),50);
+}
+function closeSignIn(){$("signInOverlay").classList.remove("on");}
+function askEmailForLink(){openSignIn("finish");return new Promise(r=>{emailWaiter=r;});}
+$("siSend").onclick=async()=>{
+  const email=$("siEmail").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){signInMessage("That doesn't look like an email address. Check it and try again.");return;}
+  if(emailWaiter){const r=emailWaiter;emailWaiter=null;closeSignIn();r(email);return;}
+  $("siSend").disabled=true;signInMessage("Sending…");
+  try{await Store.sendLink(email);signInMessage("Link sent. Check your email (and the spam folder) and tap the link on this device.");}
+  catch(e){signInMessage("The link couldn't be sent. Check the email address, or try again in a few minutes.");}
+  $("siSend").disabled=false;
+};
+$("siSkip").onclick=()=>{if(emailWaiter){const r=emailWaiter;emailWaiter=null;r(null);}closeSignIn();};
+$("signInBtn").onclick=()=>openSignIn("send");
+$("signOutBtn").onclick=async()=>{await Store.signOut();};
+
+// ---------- Importing games saved elsewhere ----------
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async()=>{
+  const f=$("importFile").files[0];$("importFile").value="";if(!f)return;
+  let data;try{data=JSON.parse(await f.text());}catch(e){$("importNote").textContent="That file isn't a games file this app can read.";return;}
+  const list=(Array.isArray(data)?data:(data.games||[])).filter(g=>g&&g.id&&g.date&&Array.isArray(g.moves));
+  const have=new Set(GAMES.map(g=>g.id));let added=0;
+  for(const g of list){if(have.has(g.id))continue;g.type="game";storeGame(g);added++;}
+  $("importNote").textContent=added?"Imported "+added+" game"+(added>1?"s":"")+".":(list.length?"Those games are already here.":"No games found in that file.");
+};
+
+// ---------- Start up ----------
+async function boot(){
+  sizeBoard();
+  G=freshGame($("color").value,$("odds").value,+$("level").value);
+  render();renderGamesList();renderProgress();
+  await Store.init();
+  const load=async()=>{
+    GAMES=await Store.list();renderGamesList();renderProgress();render();
+    const cur=await Store.getCurrent();
+    if(cur&&cur.moves&&cur.moves.length&&!G.hist.length)resumeGame(cur);
+  };
+  Store.onChange=load;
+  await load();
+  if(Store.configured&&!Store.cloud)openSignIn("send");
+  if(G.eng==="w"&&!G.hist.length&&!G.over)setTimeout(engineMove,300);
+}
+boot();
+</script>
+</body>
+</html>
