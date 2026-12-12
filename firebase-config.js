@@ -1,18 +1,14 @@
-// Morphy's Gambit: connection to your Firebase project.
+// Morphy's Gambit: connection to the Firebase project "morphy-s-gambit".
 //
-// Replace each PASTE_... value with the matching value from your Firebase project:
-// Firebase console > Project settings (gear icon) > General > Your apps > the web app > "SDK setup and configuration" > Config.
-//
-// These values are not passwords. Every Firebase web app shows them to its visitors.
+// These values come from Firebase console > Project settings (gear icon) > General > Your apps > the web app.
+// They are not passwords. Every Firebase web app shows them to its visitors.
 // What keeps each person's games private is the security rules in firestore.rules.
-//
-// Until these are filled in, the game still works, but games are saved only in the browser.
 
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_AUTH_DOMAIN",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyDKLlK5WC_ylJYzE3SdWc7HhMByPE8vq9E",
+  authDomain: "morphy-s-gambit.firebaseapp.com",
+  projectId: "morphy-s-gambit",
+  storageBucket: "morphy-s-gambit.firebasestorage.app",
+  messagingSenderId: "379189837442",
+  appId: "1:379189837442:web:9bf52ee5ebb29e84793e9b"
 };
