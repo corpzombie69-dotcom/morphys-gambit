@@ -1,13 +1,111 @@
 rules_version = '2';
 
 // Morphy's Gambit security rules.
-// Each signed-in person can read and write only their own saved games and current game.
-// Nobody, including the app's owner signed in as a player, can read anyone else's.
+//
+// Saved games: each signed-in person can read and write only their own.
+//
+// Chat:
+// - Only members can read or post. Joining needs the invite code an admin has set.
+// - Admins are the two email addresses in isAdmin() below. They can set the invite code,
+//   remove members (which also blocks them from rejoining), let removed people back in,
+//   and delete group messages. Anyone can delete their own group messages.
+// - Private chats: only the two people in a conversation can read it. The messages are
+//   locked (encrypted) on their devices before they're sent, so what's stored here is
+//   scrambled text that nobody else can read, admins included.
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email in ['corpzombie69@gmail.com', 'chonkdongersr@gmail.com'];
+    }
+    function isBanned(uid) { return exists(/databases/$(database)/documents/banned/$(uid)); }
+    function isMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && !isBanned(request.auth.uid);
+    }
+    function okName(n) { return n is string && n.size() >= 1 && n.size() <= 30; }
+
+    // Saved games, the game in progress, and each person's locked private-chat key.
     match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
+    // The invite code. Only admins can see or change it.
+    match /config/invite {
+      allow read, write: if isAdmin();
+    }
+
+    // The code a person typed when joining. Nobody can read these back.
+    match /joins/{uid} {
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code is string
+        && request.resource.data.code.size() <= 60;
+    }
+
+    // Chat members: their display name and the public half of their private-chat key.
+    match /members/{uid} {
+      allow read: if isMember() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid && !isBanned(uid)
+        && request.resource.data.keys().hasOnly(['name', 'joined'])
+        && okName(request.resource.data.name)
+        && request.resource.data.joined == request.time
+        && (isAdmin()
+            || getAfter(/databases/$(database)/documents/joins/$(uid)).data.code
+               == get(/databases/$(database)/documents/config/invite).data.code);
+      allow update: if signedIn() && request.auth.uid == uid && !isBanned(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'pub'])
+        && okName(request.resource.data.name)
+        && (!('pub' in request.resource.data)
+            || (request.resource.data.pub is string && request.resource.data.pub.size() <= 1000));
+      allow delete: if isAdmin();
+    }
+
+    // People an admin has removed. They can see that they were removed, and nothing else.
+    match /banned/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Group chat.
+    match /group/{msgId} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && okName(request.resource.data.name)
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.at == request.time;
+      allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
+    }
+
+    // Private chats. The conversation's name is the two people's ids joined by "_".
+    match /dms/{pairId} {
+      function inPair() {
+        return isMember() && pairId.split('_').size() == 2 && request.auth.uid in pairId.split('_');
+      }
+      // Just when the last message was sent and by whom, for the unread dot.
+      allow read: if inPair();
+      allow create, update: if inPair()
+        && request.resource.data.keys().hasOnly(['last', 'lastFrom'])
+        && request.resource.data.lastFrom == request.auth.uid
+        && request.resource.data.last == request.time;
+
+      match /msgs/{msgId} {
+        allow read: if inPair();
+        allow create: if inPair()
+          && request.resource.data.keys().hasOnly(['uid', 'iv', 'ct', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.iv is string && request.resource.data.iv.size() <= 40
+          && request.resource.data.ct is string && request.resource.data.ct.size() <= 12000
+          && request.resource.data.at == request.time;
+      }
     }
   }
 }

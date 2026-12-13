@@ -101,10 +101,37 @@ html.fs .sub{display:none}
 html.fs .layout{flex:1;min-height:0}
 html.fs aside{max-height:calc(100vh - 90px);overflow:auto}
 @media (max-width:860px){html.fs body{overflow:auto}}
-.tabs{display:flex;gap:4px;border-bottom:2px solid var(--velvet)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--velvet)}
 .tabs button{font:inherit;font-family:"IM Fell English",Georgia,serif;font-size:1.1rem;padding:6px 14px;border:0;border-radius:6px 6px 0 0;background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--velvet);color:#F6EBD8}
 .tabs button:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+.tabs button.dot::after,.subtabs button.dot::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#C0262D;margin-left:6px;vertical-align:middle}
+.chat{display:flex;flex-direction:column;gap:18px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap}
+.subtabs button{font:inherit;font-size:1rem;padding:5px 14px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);color:var(--ink);cursor:pointer}
+.subtabs button[aria-selected="true"]{background:var(--velvet);border-color:var(--velvet);color:#F6EBD8}
+.msgs{max-height:min(55vh,460px);min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px;margin-bottom:10px}
+.msg{max-width:88%;align-self:flex-start;background:var(--bg);border:1px solid var(--rule);border-radius:10px 10px 10px 2px;padding:6px 10px;line-height:1.3}
+.msg.mine{align-self:flex-end;border-radius:10px 10px 2px 10px;border-color:var(--velvet)}
+.msg .who{font-weight:600;font-size:.92rem;color:var(--velvet)}
+.msg .when{font-size:.8rem;color:var(--muted);margin-left:6px}
+.msg .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.02rem}
+.msg.locked .txt{font-style:italic;color:var(--muted)}
+.msg .del{border:0;background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:.85rem;margin-left:6px;padding:0 2px}
+.composer{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;min-width:0;font:inherit;font-size:1rem;padding:6px 8px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:4px;resize:vertical}
+.chat input[type=text],.chat input[type=password]{width:100%;font:inherit;font-size:1rem;padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:4px}
+.chat label.tick{display:flex;gap:6px;align-items:center;margin-top:10px}
+.people{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.people li{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.people .pbtn{flex:1;text-align:left;font:inherit;font-size:1rem;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:8px 10px;cursor:pointer}
+.udot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#C0262D;margin-left:6px}
+.pvhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.picker{margin-top:10px;padding:10px;border:1px dashed var(--rule);border-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;max-height:180px;overflow:auto;margin-top:6px}
+.chips button{font:inherit;font-size:.92rem;padding:3px 8px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
+.pvhead h2{margin:0}
+.err{color:#C0262D;font-size:.95rem;margin:6px 0 0}
 .pane{display:flex;flex-direction:column;gap:18px}
 .pane[hidden]{display:none}
 .glist{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;max-height:520px;overflow:auto}
@@ -121,6 +148,10 @@ html.fs aside{max-height:calc(100vh - 90px);overflow:auto}
 .mvlist .n{color:var(--muted);padding:2px 0}
 .mvlist button{font:inherit;font-size:1rem;text-align:left;background:transparent;border:0;color:var(--ink);padding:2px 4px;border-radius:3px;cursor:pointer}
 .mvlist button.cur{background:var(--hl)}
+.mvlist.rvmoves{max-height:min(34vh,260px);margin-top:10px}
+.rvnotes{white-space:pre-wrap;font-size:1rem;margin:6px 0;padding:8px 10px;background:var(--bg);border-left:3px solid var(--gilt);border-radius:2px}
+#paneStudy input[type=text],#paneStudy textarea{width:100%;font:inherit;font-size:1rem;padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:4px}
+#paneStudy textarea{resize:vertical}
 .mvlist button:focus-visible{outline:2px solid var(--gilt)}
 .tg-brilliant{color:#167A74;font-weight:600}.tg-great{color:#2F62A8;font-weight:600}.tg-inaccuracy{color:#A67C00}.tg-mistake{color:#C0601F}.tg-blunder{color:#C0262D;font-weight:600}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tg-brilliant{color:#4FD1C5}:root:not([data-theme="light"]) .tg-great{color:#7FAEF0}:root:not([data-theme="light"]) .tg-inaccuracy{color:#E3C04F}:root:not([data-theme="light"]) .tg-mistake{color:#F0954F}:root:not([data-theme="light"]) .tg-blunder{color:#FF6B6B}}
@@ -161,6 +192,7 @@ input[type=email]:focus-visible{outline:3px solid var(--gilt);outline-offset:2px
       <button role="tab" id="tabPlay" aria-selected="true" aria-controls="panePlay">Play</button>
       <button role="tab" id="tabGames" aria-selected="false" aria-controls="paneGames">My games</button>
       <button role="tab" id="tabProgress" aria-selected="false" aria-controls="paneProgress">Progress</button>
+      <button role="tab" id="tabChat" aria-selected="false" aria-controls="paneChat">Chat</button>
     </div>
     <div class="pane" id="panePlay" role="tabpanel">
     <section class="card">
@@ -226,6 +258,12 @@ input[type=email]:focus-visible{outline:3px solid var(--gilt);outline-offset:2px
 
     <div class="pane" id="paneGames" role="tabpanel" hidden>
       <section class="card">
+        <h2>Study shelf</h2>
+        <p class="small">Famous games and games you add yourself. They're never counted in your record or rating.</p>
+        <ul class="glist" id="studyList"></ul>
+        <div class="row"><button class="btn ghost" id="studyAdd">Add a game to study</button></div>
+      </section>
+      <section class="card">
         <h2>Saved games</h2>
         <ul class="glist" id="gameList"></ul>
         <p class="small" id="storeNote"></p>
@@ -243,28 +281,71 @@ input[type=email]:focus-visible{outline:3px solid var(--gilt);outline-offset:2px
       <section class="card">
         <div class="row" style="margin-top:0"><button class="btn ghost" id="rvBack">Back to my games</button></div>
         <h2 id="rvTitle" style="margin-top:10px"></h2>
-        <p class="small" id="rvMeta" style="margin-top:0"></p>
-        <p class="small" id="rvPlayNote"></p>
         <div class="row nav">
           <button id="rvFirst" aria-label="Go to the start">«</button>
           <button id="rvPrev" aria-label="Previous move">‹</button>
           <button id="rvNext" aria-label="Next move">›</button>
           <button id="rvLast" aria-label="Go to the final position">»</button>
+          <button id="rvFlip" aria-label="Flip the board" title="Flip the board">⇅</button>
         </div>
+        <div class="mvlist rvmoves" id="rvMoves"></div>
         <p class="rvnote" id="rvNote" aria-live="polite"></p>
+      </section>
+      <section class="card">
+        <p class="small" id="rvMeta" style="margin-top:0"></p>
+        <p class="rvnotes" id="rvNotes" hidden></p>
+        <p class="small" id="rvPlayNote"></p>
         <div class="graph" id="rvGraph"></div>
         <div class="row">
           <button class="btn" id="rvAnalyze">Analyze this game</button>
           <button class="btn ghost" id="rvPlayOn">Play on from here</button>
+          <button class="btn ghost" id="rvEdit" hidden>Edit details</button>
           <button class="btn ghost" id="rvDelete">Delete game</button>
         </div>
         <div class="progress" id="rvBar" hidden><div></div></div>
         <p class="small" id="rvProg"></p>
         <div id="rvSummary"></div>
       </section>
+    </div>
+
+    <div class="pane" id="paneStudy" role="tabpanel" hidden>
       <section class="card">
+        <div class="row" style="margin-top:0"><button class="btn ghost" id="stBack">Back to my games</button></div>
+        <h2 id="stHead" style="margin-top:10px">Add a game to study</h2>
+        <label for="stTitle">Title</label>
+        <input type="text" id="stTitle" maxlength="120" placeholder="For example: Fischer vs. Spassky, game 6">
+        <label for="stWhite">White</label>
+        <input type="text" id="stWhite" maxlength="80">
+        <label for="stBlack">Black</label>
+        <input type="text" id="stBlack" maxlength="80">
+        <label for="stEvent">Where and when</label>
+        <input type="text" id="stEvent" maxlength="120" placeholder="For example: Reykjavik, 1972">
+        <label for="stResult">Result</label>
+        <select id="stResult">
+          <option value="">Not given</option>
+          <option value="1-0">White won</option>
+          <option value="0-1">Black won</option>
+          <option value="1/2-1/2">Drawn</option>
+        </select>
+        <label for="stNotes">Notes</label>
+        <textarea id="stNotes" rows="4" maxlength="5000"></textarea>
+      </section>
+      <section class="card" id="stMovesCard">
         <h2>Moves</h2>
-        <div class="mvlist" id="rvMoves"></div>
+        <p class="small">Paste a game copied from Lichess, Chess.com or another site (the text they call PGN), then press Read. Or play the moves on the board yourself, both sides in turn.</p>
+        <textarea id="stPgn" rows="4" placeholder="Paste the game here"></textarea>
+        <div class="row"><button class="btn ghost" id="stRead">Read these moves</button></div>
+        <p class="small" id="stReadNote" aria-live="polite"></p>
+        <div class="mvlist" id="stMoves"></div>
+        <div class="row">
+          <button class="btn ghost" id="stUndo">Take back last move</button>
+          <button class="btn ghost" id="stClear">Clear all moves</button>
+          <button class="btn ghost" id="stFlip">Flip the board</button>
+        </div>
+      </section>
+      <section class="card">
+        <div class="row" style="margin-top:0"><button class="btn" id="stSave">Save to the study shelf</button></div>
+        <p class="err" id="stErr" role="alert"></p>
       </section>
     </div>
 
@@ -292,6 +373,9 @@ input[type=email]:focus-visible{outline:3px solid var(--gilt);outline-offset:2px
           <p>The rating blends two things: your results against each of Morphy's moods (adjusted for the odds he gave), and the average size of your mistakes. The mood ratings are rough estimates, not measured against real players, so read the number as a ballpark. It firms up after about ten games. Games where you used take-backs count, but they flatter you a little.</p>
         </details>
       </section>
+    </div>
+    <div class="pane" id="paneChat" role="tabpanel" hidden>
+      <div id="chatRoot" class="chat"></div>
     </div>
   </aside>
 </div>
@@ -607,7 +691,7 @@ const ODDS_ADJ={none:0,pawn:100,knight:300,rook:450,queen:800};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 // ---------- Storage: your Firebase account when signed in, this browser otherwise ----------
-const LS_GAMES="morphy-games",LS_CUR="morphy-current",LS_EMAIL="morphy-signin-email",LS_BOARD="morphy-board-set";
+const LS_GAMES="morphy-games",LS_CUR="morphy-current",LS_EMAIL="morphy-signin-email",LS_BOARD="morphy-board-set",LS_STUDY="morphy-study";
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 // ---------- Board colours (saved on this device) ----------
@@ -679,6 +763,30 @@ const Store={
   remove(id){
     lsSet(LS_GAMES,lsGet(LS_GAMES,[]).filter(x=>x.id!==id));
     if(this.cloud){const {deleteDoc}=this.fb;return this.serial(()=>deleteDoc(this.gref(id)).catch(()=>{}));}
+    return Promise.resolve();
+  },
+  sref(id){const {doc}=this.fb;return doc(this.db,"users",this.uid,"study",id);},
+  localStudyPut(g){const all=lsGet(LS_STUDY,[]).filter(x=>x.id!==g.id);all.push(g);lsSet(LS_STUDY,all);},
+  async listStudy(){
+    if(this.cloud){
+      let out=[];
+      try{const {getDocs,collection}=this.fb;const snap=await getDocs(collection(this.db,"users",this.uid,"study"));out=snap.docs.map(d=>d.data()).filter(Boolean);}catch(e){}
+      // study games added in this browser before signing in move up to the account
+      const ids=new Set(out.map(g=>g.id)),local=lsGet(LS_STUDY,[]);
+      for(const g of local)if(!ids.has(g.id)){out.push(g);await this.putStudy(g);}
+      if(local.length)lsSet(LS_STUDY,[]);
+      return out;
+    }
+    return lsGet(LS_STUDY,[]);
+  },
+  putStudy(g){
+    if(!this.cloud){this.localStudyPut(g);return Promise.resolve();}
+    const {setDoc}=this.fb;
+    return this.serial(()=>setDoc(this.sref(g.id),plain(g)).catch(()=>this.localStudyPut(g)));
+  },
+  removeStudy(id){
+    lsSet(LS_STUDY,lsGet(LS_STUDY,[]).filter(x=>x.id!==id));
+    if(this.cloud){const {deleteDoc}=this.fb;return this.serial(()=>deleteDoc(this.sref(id)).catch(()=>{}));}
     return Promise.resolve();
   },
   async getCurrent(){
@@ -811,6 +919,7 @@ function drawBoard(s,last,sel,targets,flip,alt){
 }
 function render(){
   if(MODE==="review"&&R){renderReview();return;}
+  if(MODE==="enter"&&E){renderEnter();return;}
   const s=G.s;
   const ms=G.sel>=0?legal(s).filter(m=>m.from===G.sel):[];
   drawBoard(s,G.hist.length?G.hist[G.hist.length-1]:null,G.sel,ms,G.flip,null);
@@ -831,6 +940,7 @@ function tally(){const t={w:0,l:0,d:0};for(const g of GAMES)if(isRated(g)&&t[g.r
 
 // ---------- Playing ----------
 function clickSq(i){
+  if(MODE==="enter"){enterClick(i);return;}
   if(MODE==="review")return;
   if(G.over||G.thinking||G.s.turn!==G.user)return;
   const s=G.s,p=s.b[i];
@@ -841,11 +951,11 @@ function clickSq(i){
   if(p&&(isW(p)===(G.user==="w")))G.sel=(G.sel===i)?-1:i;else G.sel=-1;
   render();
 }
-function askPromo(cands){
-  const o=$("promoOpts");o.innerHTML="";
-  for(const t of["q","r","b","n"]){const b=document.createElement("button");b.style.backgroundImage=pieceImg(G.user==="w"?t.toUpperCase():t);
+function askPromo(cands,onPick){
+  const o=$("promoOpts");o.innerHTML="";const white=isW(cands[0].piece),pickIt=onPick||(m=>playMove(m,true));
+  for(const t of["q","r","b","n"]){const b=document.createElement("button");b.style.backgroundImage=pieceImg(white?t.toUpperCase():t);
     b.setAttribute("aria-label",({q:"Queen",r:"Rook",b:"Bishop",n:"Knight"})[t]);
-    b.onclick=()=>{$("promoOverlay").classList.remove("on");playMove(cands.find(m=>m.promo===t),true);};o.appendChild(b);}
+    b.onclick=()=>{$("promoOverlay").classList.remove("on");pickIt(cands.find(m=>m.promo===t));};o.appendChild(b);}
   $("promoOverlay").classList.add("on");o.firstChild.focus();
 }
 function playMove(m,byUser){
@@ -920,14 +1030,16 @@ function undo(){
 
 // ---------- Panes ----------
 function showPane(name){
-  const map={play:"panePlay",games:"paneGames",review:"paneReview",progress:"paneProgress"};
+  const map={play:"panePlay",games:"paneGames",review:"paneReview",study:"paneStudy",progress:"paneProgress",chat:"paneChat"};
   for(const [k,id] of Object.entries(map))$(id).hidden=k!==name;
-  const tab=name==="review"?"games":name;
-  for(const [t,id] of [["play","tabPlay"],["games","tabGames"],["progress","tabProgress"]])$(id).setAttribute("aria-selected",String(t===tab));
+  const tab=name==="review"||name==="study"?"games":name;
+  for(const [t,id] of [["play","tabPlay"],["games","tabGames"],["progress","tabProgress"],["chat","tabChat"]])$(id).setAttribute("aria-selected",String(t===tab));
   if(name!=="review"&&R){R.cancel=true;R=null;}
-  MODE=name==="review"?"review":"play";
+  if(name!=="study")E=null;
+  MODE=name==="review"?"review":name==="study"?"enter":"play";
   if(name==="games")renderGamesList();
   if(name==="progress")renderProgress();
+  if(name==="chat"&&window.Chat)Chat.onShow();
   render();
 }
 function fmtDate(iso){try{return new Date(iso).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});}catch(e){return iso.slice(0,10);}}
@@ -956,9 +1068,150 @@ function renderGamesList(){
   $("signOutBtn").hidden=!Store.cloud;$("signInBtn").hidden=Store.cloud||!Store.configured;
 }
 
+// ---------- Study shelf ----------
+// Famous games and games the player adds (pasted PGN, or played in by hand).
+// Kept apart from the player's own games: never counted in the record, rating or trends.
+const MORPHY_GAMES=[
+  {id:"morphy-opera",title:"The Opera Game",white:"Paul Morphy",black:"Duke Karl of Brunswick and Count Isouard",event:"Paris Opera, 1858",result:"1-0",userColor:"w",
+   pgn:"1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8#",
+   notes:"Played in a box at the Paris Opera against two allies consulting together. Morphy develops quickly, opens lines toward the enemy king, and finishes with a queen sacrifice and mate."},
+  {id:"morphy-paulsen-1857",title:"Paulsen vs. Morphy: the queen sacrifice",white:"Louis Paulsen",black:"Paul Morphy",event:"First American Chess Congress, New York, 1857",result:"0-1",userColor:"b",
+   pgn:"1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bc5 5. O-O O-O 6. Nxe5 Re8 7. Nxc6 dxc6 8. Bc4 b5 9. Be2 Nxe4 10. Nxe4 Rxe4 11. Bf3 Re6 12. c3 Qd3 13. b4 Bb6 14. a4 bxa4 15. Qxa4 Bd7 16. Ra2 Rae8 17. Qa6 Qxf3 18. gxf3 Rg6+ 19. Kh1 Bh3 20. Rd1 Bg2+ 21. Kg1 Bxf3+ 22. Kf1 Bg2+ 23. Kg1 Bh3+ 24. Kh1 Bxf2 25. Qf1 Bxf1 26. Rxf1 Re2 27. Ra1 Rh6 28. d4 Be3",
+   notes:"Morphy has Black. 17...Qxf3!! gives up the queen to break open White's king. Historians point out he missed some quicker mates later in the game."},
+  {id:"morphy-bird-1858",title:"Bird vs. Morphy: the rook sacrifice",white:"Henry Bird",black:"Paul Morphy",event:"London, 1858",result:"0-1",userColor:"b",
+   pgn:"1. e4 e5 2. Nf3 d6 3. d4 f5 4. Nc3 fxe4 5. Nxe4 d5 6. Ng3 e4 7. Ne5 Nf6 8. Bg5 Bd6 9. Nh5 O-O 10. Qd2 Qe8 11. g4 Nxg4 12. Nxg4 Qxh5 13. Ne5 Nc6 14. Be2 Qh3 15. Nxc6 bxc6 16. Be3 Rb8 17. O-O-O Rxf2 18. Bxf2 Qa3 19. c3 Qxa2 20. b4 Qa1+ 21. Kc2 Qa4+ 22. Kb2 Bxb4 23. cxb4 Rxb4+ 24. Qxb4 Qxb4+ 25. Kc2 e3 26. Bxe3 Bf5+ 27. Rd3 Qc4+ 28. Kd2 Qa2+ 29. Kd1 Qb1+",
+   notes:"Morphy has Black, from a Philidor Defence. After White castles queenside, 17...Rxf2 and 18...Qa3!! tear the king's shelter apart."}
+];
+let STUDY=[];
+const BUILT={};
+function builtinRecord(b){
+  if(!BUILT[b.id]){
+    const p=parsePgn(b.pgn);
+    BUILT[b.id]={type:"study",builtin:true,id:b.id,title:b.title,white:b.white,black:b.black,event:b.event,result:b.result,notes:b.notes,
+      userColor:b.userColor,odds:"none",level:3,back:STD_BACK,moves:p.moves||[],sans:p.sans||[],date:"",analysis:null};
+  }
+  return BUILT[b.id];
+}
+// Everything on the shelf: the built-in games first (a saved copy wins, once analyzed or edited), then the player's own, newest first.
+function studyGames(){
+  const saved=new Map(STUDY.map(g=>[g.id,g]));
+  const built=MORPHY_GAMES.map(b=>saved.get(b.id)||builtinRecord(b));
+  const mine=STUDY.filter(g=>!g.builtin).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  return built.concat(mine);
+}
+function storeStudy(g){
+  const i=STUDY.findIndex(x=>x.id===g.id);if(i>=0)STUDY[i]=g;else STUDY.unshift(g);
+  Store.putStudy(g);renderStudyList();
+}
+function saveAnyGame(g){if(g.type==="study")storeStudy(g);else storeGame(g);}
+function resultText(r){return r==="1-0"?"White won":r==="0-1"?"Black won":r==="1/2-1/2"?"Drawn":"";}
+function renderStudyList(){
+  const ul=$("studyList");if(!ul)return;ul.innerHTML="";
+  for(const g of studyGames()){
+    const li=document.createElement("li"),b=document.createElement("button");
+    b.innerHTML='<span class="t"></span><span class="m"></span>';
+    b.querySelector(".t").textContent=g.title||"Untitled game";
+    const bits=[];if(g.white||g.black)bits.push((g.white||"?")+" vs. "+(g.black||"?"));if(g.event)bits.push(g.event);
+    bits.push(Math.ceil((g.moves||[]).length/2)+" moves");const rt=resultText(g.result);if(rt)bits.push(rt);
+    b.querySelector(".m").textContent=bits.join(", ");
+    b.onclick=()=>openReview(g.id);li.appendChild(b);ul.appendChild(li);
+  }
+}
+
+// Reading PGN text (the standard format chess sites use for a game).
+function normSan(t){
+  return String(t).replace(/e\.p\./g,"").replace(/[+#!?]/g,"").replace(/0/g,"O").replace(/=/g,"")
+    .replace(/([a-h][18])([qrbn])$/,(_,a,p)=>a+p.toUpperCase());
+}
+function matchSan(s,tok){
+  const t=normSan(tok);if(!t)return null;
+  const all=legal(s),cand=all.map(m=>({m,n:normSan(san(s,m,all))}));
+  let hit=cand.filter(c=>c.n===t);if(hit.length===1)return hit[0].m;
+  const nx=x=>x.replace(/[x:\-]/g,"");
+  hit=cand.filter(c=>nx(c.n)===nx(t));if(hit.length===1)return hit[0].m;
+  // written with more detail than needed, like Ngf3 when only one knight can reach f3
+  hit=cand.filter(c=>{const a=nx(c.n),b=nx(t);return /^[KQRBN]/.test(a)&&b.length===a.length+1&&b[0]===a[0]&&b.slice(2)===a.slice(1);});
+  if(hit.length===1)return hit[0].m;
+  return null;
+}
+function parsePgn(text){
+  const tags={};text=String(text||"");
+  text=text.replace(/\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]/g,(_,k,v)=>{tags[k]=v;return " ";});
+  if(tags.SetUp==="1"||tags.FEN)return {error:"This game starts from a set-up position, which the study shelf can't read. It only reads games from the usual starting position."};
+  let body=text.replace(/\{[^}]*\}/g," ").replace(/;[^\n]*/g," "),out="",depth=0;
+  for(const ch of body){if(ch==="(")depth++;else if(ch===")")depth=Math.max(0,depth-1);else if(!depth)out+=ch;}
+  body=out.replace(/\$\d+/g," ").replace(/\d+\s*\.+/g," ").replace(/…/g," ");
+  const toks=body.split(/\s+/).filter(t=>t&&!/^(1-0|0-1|1\/2-1\/2|½-½|\*)$/.test(t));
+  let s=startState(STD_BACK);const moves=[],sans=[];
+  for(const tok of toks){
+    const m=matchSan(s,tok);
+    if(!m)return {error:"Couldn't read move "+(Math.floor(sans.length/2)+1)+(sans.length%2?" for Black":" for White")+" (“"+tok+"”). The moves before it were read fine.",moves,sans,tags};
+    const all=legal(s);sans.push(san(s,m,all));moves.push(uci(m));s=make(s,m);
+  }
+  if(!moves.length)return {error:"No moves were found in that text.",moves,sans,tags};
+  return {moves,sans,tags};
+}
+
+// Adding or editing a study game. The board is live: play moves for both sides in turn, or paste PGN.
+let E=null;
+function openStudyEditor(id){
+  const g=id?studyGames().find(x=>x.id===id):null;
+  E={editId:g?g.id:null,builtin:!!(g&&g.builtin),s:startState(STD_BACK),recs:[],states:[],sel:-1,flip:g?g.userColor==="b":false};
+  E.states=[E.s];
+  if(g)loadEditorMoves(g.moves||[]);
+  $("stHead").textContent=g?"Edit study game":"Add a game to study";
+  $("stTitle").value=g?g.title||"":"";$("stWhite").value=g?g.white||"":"";$("stBlack").value=g?g.black||"":"";
+  $("stEvent").value=g?g.event||"":"";$("stNotes").value=g?g.notes||"":"";$("stResult").value=g&&g.result?g.result:"";
+  $("stPgn").value="";$("stReadNote").textContent="";$("stErr").textContent="";
+  $("stMovesCard").hidden=E.builtin;
+  showPane("study");
+}
+function loadEditorMoves(moves){
+  const {states,recs}=replay("w","none",moves,STD_BACK);
+  E.recs=recs;E.states=states;E.s=states[states.length-1];E.sel=-1;
+}
+function enterPlay(m){
+  const s=E.s,all=legal(s);
+  E.recs.push({uci:uci(m),san:san(s,m,all),from:m.from,to:m.to,white:s.turn==="w",num:s.full,prev:s});
+  E.s=make(s,m);E.states.push(E.s);E.sel=-1;render();
+}
+function enterClick(i){
+  if(!E||E.builtin)return;
+  const s=E.s,p=s.b[i];
+  if(E.sel>=0){
+    const cands=legal(s).filter(m=>m.from===E.sel&&clickTo(m)===i);
+    if(cands.length){if(cands[0].promo){askPromo(cands,enterPlay);return;}enterPlay(cands[0]);return;}
+  }
+  E.sel=(p&&isW(p)===(s.turn==="w")&&E.sel!==i)?i:-1;render();
+}
+function renderEnter(){
+  const ms=E.sel>=0?legal(E.s).filter(m=>m.from===E.sel):[];
+  drawBoard(E.s,E.recs.length?E.recs[E.recs.length-1]:null,E.sel,ms,E.flip,null);
+  const over=!legal(E.s).length;
+  $("status").textContent=E.builtin?"Editing the details of a built-in game.":over?"Adding a game: the game is over on the board.":"Adding a game: "+(E.s.turn==="w"?"White":"Black")+" to move. Play the moves for both sides.";
+  let html="";
+  for(let k=0;k<E.recs.length;k++){const r=E.recs[k];
+    if(r.white){html+='<span class="n">'+r.num+'.</span><span>'+r.san+'</span>';if(k===E.recs.length-1)html+="<span></span>";}
+    else{if(k===0)html+='<span class="n">'+r.num+'.</span><span>…</span>';html+="<span>"+r.san+"</span>";}}
+  const mv=$("stMoves");mv.innerHTML=html||'<span></span><span class="empty">No moves yet.</span><span></span>';mv.scrollTop=1e6;
+  $("stUndo").disabled=!E.recs.length;$("stClear").disabled=!E.recs.length;
+}
+function saveStudyEditor(){
+  const err=$("stErr");err.textContent="";
+  if(!E.recs.length){err.textContent="There are no moves yet. Paste a game or play the moves on the board.";return;}
+  const old=E.editId?studyGames().find(x=>x.id===E.editId):null;
+  const title=$("stTitle").value.trim()||(($("stWhite").value.trim()||"White")+" vs. "+($("stBlack").value.trim()||"Black"));
+  const moves=E.recs.map(r=>r.uci),same=old&&JSON.stringify(old.moves)===JSON.stringify(moves);
+  const g={type:"study",builtin:!!(old&&old.builtin),id:old?old.id:"s"+Date.now()+Math.floor(Math.random()*1000),
+    title,white:$("stWhite").value.trim(),black:$("stBlack").value.trim(),event:$("stEvent").value.trim(),notes:$("stNotes").value,
+    result:$("stResult").value,userColor:E.flip?"b":"w",odds:"none",level:3,back:STD_BACK,moves,sans:E.recs.map(r=>r.san),
+    date:old&&old.date?old.date:new Date().toISOString(),analysis:same?old.analysis:null};
+  storeStudy(g);E=null;openReview(g.id);
+}
+
 // ---------- Review ----------
 function openReview(id){
-  const g=GAMES.find(x=>x.id===id);if(!g)return;
+  const g=GAMES.find(x=>x.id===id)||studyGames().find(x=>x.id===id);if(!g)return;
   const {states,recs}=replay(g.userColor,g.odds,g.moves||[],g.back);
   R={g,states,recs,idx:recs.length,flip:g.userColor==="b",cancel:false,running:false,delArm:false};
   showPane("review");
@@ -975,25 +1228,30 @@ function renderReview(){
   if(a&&idx>0&&a.best[idx-1]&&a.best[idx-1]!==recs[idx-1].uci&&/inaccuracy|mistake|blunder/.test(a.tag[idx-1])){const bu=a.best[idx-1];alt={from:sqIndex(bu.slice(0,2)),to:sqIndex(bu.slice(2,4))};}
   drawBoard(states[idx],last,-1,[],R.flip,alt);
   $("status").textContent=idx===0?"Reviewing: the starting position.":"Reviewing: move "+Math.ceil(idx/2)+(idx===recs.length?", the final position.":".");
-  $("rvTitle").textContent=gameTitle(g);
-  $("rvMeta").textContent=fmtDate(g.date)+". You played "+(g.userColor==="w"?"White":"Black")+" with "+ODDS_NAMES[g.odds]+"."+(g.back&&g.back!==STD_BACK?" Fischer Random start.":"")+(g.branchOf?" Played on from move "+Math.ceil(g.branchAt/2)+" of an earlier game; not counted in your record or rating.":"")+(g.takebacks?" Take-backs used: "+g.takebacks+".":"")+(g.reason?" "+g.reason:"");
+  const study=g.type==="study";
+  $("rvTitle").textContent=study?(g.title||"Untitled game"):gameTitle(g);
+  $("rvNotes").hidden=!(study&&g.notes);$("rvNotes").textContent=study?g.notes||"":"";
+  $("rvEdit").hidden=!study;$("rvDelete").hidden=!!g.builtin;
+  if(study)$("rvMeta").textContent=[(g.white||"?")+" vs. "+(g.black||"?"),g.event,resultText(g.result)].filter(Boolean).join(". ")+". On your study shelf; not counted in your record or rating.";
+  else $("rvMeta").textContent=fmtDate(g.date)+". You played "+(g.userColor==="w"?"White":"Black")+" with "+ODDS_NAMES[g.odds]+"."+(g.back&&g.back!==STD_BACK?" Fischer Random start.":"")+(g.branchOf?" Played on from move "+Math.ceil(g.branchAt/2)+" of an earlier game; not counted in your record or rating.":"")+(g.takebacks?" Take-backs used: "+g.takebacks+".":"")+(g.reason?" "+g.reason:"");
   const st=states[idx],over=!legal(st).length;
   $("rvPlayOn").disabled=over;
-  $("rvPlayNote").textContent=over?"The game is over at this point, so there's nothing to play on from.":"“Play on from here” starts a new game from the position on the board, with you on the same side"+(st.turn===(g.userColor==="w"?"w":"b")?" and your move.":". It's Morphy's move first.");
+  $("rvPlayNote").textContent=over?"The game is over at this point, so there's nothing to play on from.":study?"“Play on from here” starts a game against Morphy from the position on the board. You take the side whose move it is.":"“Play on from here” starts a new game from the position on the board, with you on the same side"+(st.turn===(g.userColor==="w"?"w":"b")?" and your move.":". It's Morphy's move first.");
   // note on the move just played
   let note="";
   if(idx===0)note="The starting position. Step forward with the arrows, or your keyboard's arrow keys.";
   else{
     const r=recs[idx-1],k=idx-1,mine=r.white===(g.userColor==="w");
-    const who=mine?"You":"Morphy",label=r.num+(r.white?". ":"… ")+r.san;
+    const who=study?(r.white?"White":"Black"):mine?"You":"Morphy",label=r.num+(r.white?". ":"… ")+r.san;
     if(!a)note=who+" played "+label+". Analyze the game to see how each move rated.";
     else{
       const tag=a.tag[k];
       const words={brilliant:"a brilliant move! A piece sacrifice that holds up",great:"a great move, the only one that kept the position together",best:"the best move",good:"a good move",inaccuracy:"an inaccuracy",mistake:"a mistake",blunder:"a blunder"}[tag];
       note=who+" played "+label+", "+words+".";
       if(a.best[k]&&a.best[k]!==r.uci&&/inaccuracy|mistake|blunder/.test(tag))note+=" Better was "+a.bestSan[k]+" (outlined in gold).";
-      const sgn=mine?1:-1,u0=sgn*a.before[k],u1=sgn*a.after[k];
-      if(mine||!/best|great|brilliant/.test(tag))note+=" Your position: "+evalText(u0)+" with the best move, "+evalText(u1)+" after the move played.";
+      const sgn=mine||study?1:-1,u0=sgn*a.before[k],u1=sgn*a.after[k];
+      if(study)note+=" "+(r.white?"White":"Black")+"'s position: "+evalText(u0)+" with the best move, "+evalText(u1)+" after the move played.";
+      else if(mine||!/best|great|brilliant/.test(tag))note+=" Your position: "+evalText(u0)+" with the best move, "+evalText(u1)+" after the move played.";
     }
   }
   $("rvNote").textContent=note;
@@ -1017,7 +1275,7 @@ function renderReview(){
   $("rvAnalyze").hidden=fresh;$("rvAnalyze").disabled=R.running;
   $("rvAnalyze").textContent=a&&!fresh?"Analyze again to find brilliant moves":"Analyze this game";
   $("rvDelete").textContent=R.delArm?"Tap again to delete":"Delete game";
-  $("rvSummary").innerHTML=a?summaryHtml(a):"";
+  $("rvSummary").innerHTML=a?summaryHtml(a,study?(g.userColor==="w"?["White","Black"]:["Black","White"]):["You","Morphy"]):"";
 }
 function sqIndex(n){return (8-(+n[1]))*8+"abcdefgh".indexOf(n[0]);}
 function graphSvg(ev,idx){
@@ -1033,9 +1291,9 @@ function graphSvg(ev,idx){
     '<text x="4" y="12" font-size="10" fill="var(--muted)">better for you</text>'+
     '<text x="4" y="'+(H-4)+'" font-size="10" fill="var(--muted)">better for Morphy</text></svg>';
 }
-function summaryHtml(a){
+function summaryHtml(a,labels){
   const c=a.counts;
-  return '<div class="sumgrid"><span class="h"></span><span class="h">You</span><span class="h">Morphy</span>'+
+  return '<div class="sumgrid"><span class="h"></span><span class="h">'+labels[0]+'</span><span class="h">'+labels[1]+'</span>'+
     '<span>Accuracy</span><span>'+a.acc.user+'%</span><span>'+a.acc.morphy+'%</span>'+
     '<span class="tg-brilliant">Brilliant moves (!!)</span><span>'+c.user.brilliant+'</span><span>'+c.morphy.brilliant+'</span>'+
     '<span class="tg-great">Great moves (!)</span><span>'+c.user.great+'</span><span>'+c.morphy.great+'</span>'+
@@ -1128,7 +1386,7 @@ async function runReviewAnalysis(){
   const a=await analyzeGame(me.g,(i,n)=>{if(R===me){$("rvBar").firstChild.style.width=(i/n*100)+"%";$("rvProg").textContent="Analyzing position "+i+" of "+n+"…";}},()=>me.cancel);
   me.running=false;
   if(!a)return;
-  me.g.analysis=a;storeGame(me.g);
+  me.g.analysis=a;saveAnyGame(me.g);
   if(R===me){$("rvBar").hidden=true;$("rvProg").textContent="";render();}
 }
 let ALLRUN=false;
@@ -1211,6 +1469,7 @@ $("resign").onclick=()=>{if(G.over||G.thinking)return;if(!G.hist.length){$("gall
 $("tabPlay").onclick=()=>showPane("play");
 $("tabGames").onclick=()=>showPane("games");
 $("tabProgress").onclick=()=>showPane("progress");
+$("tabChat").onclick=()=>showPane("chat");
 $("rvBack").onclick=()=>showPane("games");
 $("rvFirst").onclick=()=>{R.idx=0;render();};
 $("rvPrev").onclick=()=>{R.idx=Math.max(0,R.idx-1);render();};
@@ -1220,16 +1479,39 @@ $("rvAnalyze").onclick=runReviewAnalysis;
 $("rvDelete").onclick=()=>{
   if(!R)return;
   if(!R.delArm){R.delArm=true;render();setTimeout(()=>{if(R&&R.delArm){R.delArm=false;render();}},4000);return;}
-  const id=R.g.id;GAMES=GAMES.filter(x=>x.id!==id);Store.remove(id);showPane("games");
+  const id=R.g.id;
+  if(R.g.type==="study"){if(R.g.builtin)return;STUDY=STUDY.filter(x=>x.id!==id);Store.removeStudy(id);renderStudyList();}
+  else{GAMES=GAMES.filter(x=>x.id!==id);Store.remove(id);}
+  showPane("games");
 };
 $("analyzeAll").onclick=analyzeAll;
+$("rvFlip").onclick=()=>{if(R){R.flip=!R.flip;render();}};
+$("rvEdit").onclick=()=>{if(R&&R.g.type==="study")openStudyEditor(R.g.id);};
+$("studyAdd").onclick=()=>openStudyEditor(null);
+$("stBack").onclick=()=>showPane("games");
+$("stFlip").onclick=()=>{if(E){E.flip=!E.flip;render();}};
+$("stUndo").onclick=()=>{if(E&&E.recs.length){loadEditorMoves(E.recs.slice(0,-1).map(r=>r.uci));render();}};
+$("stClear").onclick=()=>{if(E){loadEditorMoves([]);render();}};
+$("stSave").onclick=()=>{if(E)saveStudyEditor();};
+$("stRead").onclick=()=>{
+  if(!E)return;const p=parsePgn($("stPgn").value);
+  if(p.moves&&p.moves.length)loadEditorMoves(p.moves);
+  const t=p.tags||{};
+  if(t.White&&!$("stWhite").value.trim())$("stWhite").value=t.White;
+  if(t.Black&&!$("stBlack").value.trim())$("stBlack").value=t.Black;
+  const where=[t.Event,t.Site,(t.Date||"").split(".")[0]].filter(x=>x&&!/^\?+$/.test(x)).join(", ");
+  if(where&&!$("stEvent").value.trim())$("stEvent").value=where;
+  if(t.Result&&/^(1-0|0-1|1\/2-1\/2)$/.test(t.Result))$("stResult").value=t.Result;
+  $("stReadNote").textContent=p.error?p.error:"Read "+p.moves.length+" moves ("+Math.ceil(p.moves.length/2)+" moves each).";
+  render();
+};
 $("rvPlayOn").onclick=()=>{
   if(!R)return;
   const g=R.g,idx=R.idx;
   if(!legal(R.states[idx]).length)return;
   if(G&&!G.over&&userMoveCount()>=2){G.result="unfinished";G.overMsg="Left unfinished";storeGame(gameRecord());}
   Store.clearCurrent();
-  G=freshGame(g.userColor,g.odds,g.level,g.back);
+  G=g.type==="study"?freshGame(R.states[idx].turn,"none",+$("level").value,STD_BACK):freshGame(g.userColor,g.odds,g.level,g.back);
   G.branchOf=g.id;G.branchAt=idx;G.base=idx;
   G.hist=R.recs.slice(0,idx);G.s=R.states[idx];
   G.reps={};for(const st of R.states.slice(0,idx+1)){const k=posKey(st);G.reps[k]=(G.reps[k]||0)+1;}
@@ -1311,19 +1593,22 @@ $("importFile").onchange=async()=>{
 async function boot(){
   sizeBoard();
   G=freshGame($("color").value,$("odds").value,+$("level").value);
-  render();renderGamesList();renderProgress();
+  render();renderGamesList();renderStudyList();renderProgress();
   await Store.init();
   const load=async()=>{
-    GAMES=await Store.list();renderGamesList();renderProgress();render();
+    GAMES=await Store.list();STUDY=await Store.listStudy();renderGamesList();renderStudyList();renderProgress();render();
     const cur=await Store.getCurrent();
     if(cur&&cur.moves&&cur.moves.length&&!G.hist.length)resumeGame(cur);
   };
-  Store.onChange=load;
+  const startChat=()=>{if(window.Chat)Chat.start();};
+  Store.onChange=async()=>{await load();startChat();};
   await load();
+  startChat();
   if(Store.configured&&!Store.cloud)openSignIn("send");
   if(G.eng==="w"&&!G.hist.length&&!G.over)setTimeout(engineMove,300);
 }
 boot();
 </script>
+<script src="chat.js"></script>
 </body>
 </html>
