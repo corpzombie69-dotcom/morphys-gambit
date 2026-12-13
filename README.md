@@ -23,3 +23,5 @@ Email link sign-in (no passwords). In Firebase: Authentication > Sign-in method 
 - Chess rules, engine and analyzer written for this project.
 - Fonts: IM Fell English and Cormorant Garamond, from Google Fonts.
 - Firebase JavaScript SDK, loaded from Google's servers.
+- App icon: drawn in code for this project. The knight shape is the ♞ character from the DejaVu Sans font (free licence, dejavu-fonts.github.io).
+- Board pieces: the chess characters from the player's own system fonts (DejaVu Sans or Segoe UI Symbol), drawn as small pictures.

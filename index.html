@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Morphy's Gambit</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Morphy's Gambit">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5B1222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
@@ -31,6 +40,8 @@
   --hl:rgba(212,174,92,.55); --last:rgba(200,60,80,.35); --dot:rgba(30,10,15,.45);
   --rule:#4A2830;
 }
+:root[data-board="forest"] .box{--velvet:#0E2417;--light-sq:#2E5A3C;--dark-sq:#5A1E14;--gilt:#D4AE5C;
+  --hl:rgba(212,174,92,.5);--last:rgba(212,174,92,.28);--dot:rgba(240,224,180,.5)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);overflow-y:scroll;scrollbar-gutter:stable}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",Garamond,"Times New Roman",serif;font-size:19px;line-height:1.45}
@@ -54,9 +65,7 @@ main{width:var(--bs,560px)}
 .sq.mv::after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:var(--dot)}
 .sq.cap::after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid var(--dot)}
 .sq:focus-visible{outline:3px solid var(--gilt);outline-offset:-3px;z-index:2}
-.pc{position:relative;z-index:1;font-variant-emoji:text}
-.pc.w{color:#FBF6EA;text-shadow:0 0 1px #2A1A16,0 0 1px #2A1A16,0 1px 2px rgba(0,0,0,.6)}
-.pc.b{color:#1C120F;text-shadow:0 0 1px rgba(255,240,210,.4)}
+.pc{position:relative;z-index:1;width:100%;height:100%;background:center/92% no-repeat}
 .status{height:1.6em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:12px 2px 0;font-family:"IM Fell English",Georgia,serif;font-size:1.15rem;min-height:1.6em;color:var(--ink)}
 aside{display:flex;flex-direction:column;gap:18px}
 .card{background:var(--panel);border-top:3px solid var(--velvet);padding:14px 16px;border-radius:2px 2px 6px 6px}
@@ -80,7 +89,7 @@ details p{margin:.5em 0}
 .promo{background:var(--panel);padding:16px;border-radius:6px;box-shadow:0 0 0 2px var(--gilt)}
 .promo p{margin:0 0 10px;font-family:"IM Fell English",Georgia,serif}
 .promo .opts{display:flex;gap:8px}
-.promo .opts button{font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:44px;width:64px;height:64px;border:1px solid var(--rule);background:var(--light-sq);border-radius:4px;cursor:pointer}
+.promo .opts button{background-position:center;background-size:88%;background-repeat:no-repeat;width:64px;height:64px;border:1px solid var(--rule);background:var(--light-sq);border-radius:4px;cursor:pointer}
 .fsbar{display:flex;justify-content:flex-end;margin:-6px 0 10px}
 .fsnote{font-size:.95rem;color:var(--muted);margin:6px 0 0;text-align:right;min-height:0}
 /* Full screen: board fills the height, panel sits beside it */
@@ -187,6 +196,14 @@ input[type=email]:focus-visible{outline:3px solid var(--gilt);outline-offset:2px
         <button class="btn ghost" id="undo">Take back</button>
         <button class="btn ghost" id="resign">Resign</button>
       </div>
+    </section>
+    <section class="card">
+      <h2>The board</h2>
+      <label for="boardSet">Colours</label>
+      <select id="boardSet">
+        <option value="classic">Classic: ivory and walnut, black and white pieces</option>
+        <option value="forest">Forest green and mahogany, ivory and pewter pieces</option>
+      </select>
     </section>
     <section class="card">
       <h2>From the gallery</h2>
@@ -302,6 +319,20 @@ input[type=email]:focus-visible{outline:3px solid var(--gilt);outline-offset:2px
 // index 0 = a8, 63 = h1. Uppercase = white.
 const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
 const GLYPH={k:"\u265A",q:"\u265B",r:"\u265C",b:"\u265D",n:"\u265E",p:"\u265F"};
+// Pieces are drawn as small pictures, not text, so browser dark-mode tools can't repaint them.
+// Each board set gives the colours for white's pieces and black's pieces: fill, outline, outline width.
+const PSETS={
+  classic:{w:["#FBF6EA","#2A1A16",3],b:["#1C120F","#E8D9BC",1.5]},
+  forest:{w:["#F4EBD3","#1A1208",3],b:["#9EA2A6","#1E2124",3]}
+};
+let PSET="classic",PIMG={};
+function pieceImg(p){
+  if(PIMG[p])return PIMG[p];
+  const w=isW(p);
+  const [fill,edge,ew]=PSETS[PSET][w?"w":"b"];
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="54" text-anchor="middle" dominant-baseline="central" font-size="86" font-family="DejaVu Sans,Segoe UI Symbol,Noto Sans Symbols 2,serif" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+ew+'" paint-order="stroke" stroke-linejoin="round">'+GLYPH[p.toLowerCase()]+'\uFE0E</text></svg>';
+  return PIMG[p]='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+}
 const isW=p=>p>="A"&&p<="Z";
 const sqName=i=>"abcdefgh"[i&7]+(8-(i>>3));
 const KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
@@ -576,9 +607,18 @@ const ODDS_ADJ={none:0,pawn:100,knight:300,rook:450,queen:800};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 // ---------- Storage: your Firebase account when signed in, this browser otherwise ----------
-const LS_GAMES="morphy-games",LS_CUR="morphy-current",LS_EMAIL="morphy-signin-email";
+const LS_GAMES="morphy-games",LS_CUR="morphy-current",LS_EMAIL="morphy-signin-email",LS_BOARD="morphy-board-set";
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+// ---------- Board colours (saved on this device) ----------
+function applyBoardSet(name){
+  if(!PSETS[name])name="classic";
+  PSET=name;PIMG={};
+  document.documentElement.setAttribute("data-board",name);
+  $("boardSet").value=name;
+}
+applyBoardSet(lsGet(LS_BOARD,"classic"));
+$("boardSet").addEventListener("change",e=>{applyBoardSet(e.target.value);lsSet(LS_BOARD,PSET);render();});
 const FB_VER="10.12.2",FB_BASE="https://www.gstatic.com/firebasejs/"+FB_VER+"/";
 const fbConfigured=()=>{const c=window.FIREBASE_CONFIG;return !!(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)&&c.projectId&&!/^PASTE/.test(c.projectId));};
 const plain=o=>JSON.parse(JSON.stringify(o)); // Firestore refuses undefined values
@@ -763,7 +803,7 @@ function drawBoard(s,last,sel,targets,flip,alt){
     if(i===ck)btn.classList.add("chk");
     if(alt&&(alt.from===i||alt.to===i))btn.classList.add("alt");
     const tm=targets.find(m=>clickTo(m)===i);if(tm)btn.classList.add(tm.cap?"cap":"mv");
-    sp.className=p?"pc "+(isW(p)?"w":"b"):"pc";sp.textContent=p?GLYPH[p.toLowerCase()]+"\uFE0E":"";
+    sp.className="pc";sp.style.backgroundImage=p?pieceImg(p):"none";
   }
   const files=flip?"hgfedcba":"abcdefgh";
   $("files").innerHTML=[...files].map(f=>"<span>"+f+"</span>").join("");
@@ -803,8 +843,7 @@ function clickSq(i){
 }
 function askPromo(cands){
   const o=$("promoOpts");o.innerHTML="";
-  for(const t of["q","r","b","n"]){const b=document.createElement("button");b.textContent=GLYPH[t]+"\uFE0E";
-    b.style.color=G.user==="w"?"#FBF6EA":"#1C120F";if(G.user==="w")b.style.textShadow="0 0 1px #2A1A16,0 0 1px #2A1A16";
+  for(const t of["q","r","b","n"]){const b=document.createElement("button");b.style.backgroundImage=pieceImg(G.user==="w"?t.toUpperCase():t);
     b.setAttribute("aria-label",({q:"Queen",r:"Rook",b:"Bishop",n:"Knight"})[t]);
     b.onclick=()=>{$("promoOverlay").classList.remove("on");playMove(cands.find(m=>m.promo===t),true);};o.appendChild(b);}
   $("promoOverlay").classList.add("on");o.firstChild.focus();
