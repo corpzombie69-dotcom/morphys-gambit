@@ -44,6 +44,13 @@ function twoStep(btn,label,ask,fn){
   };
 }
 
+// Passphrase maker: random moves from Morphy's three games on the study shelf, using the browser's secure randomizer.
+function randIndex(n){const lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do{crypto.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
+function randomMoves(n){
+  const pool=[...new Set(MORPHY_GAMES.flatMap(g=>builtinRecord(g).sans))];
+  return Array.from({length:n},()=>pool[randIndex(pool.length)]).join(" ");
+}
+
 // Keeps a person's unlocked private-chat key on this device, if they ticked "Remember".
 // The key is stored so it can be used but never read back out.
 const KeyDB={
@@ -342,41 +349,69 @@ const Chat={
     return out;
   },
   buildSetup(again){
-    const p1=el("input",{type:"password",id:"pk1",autocomplete:"new-password"}),p2=el("input",{type:"password",id:"pk2",autocomplete:"new-password"});
+    // A hidden username field and a real form let phones and browsers offer to save the passphrase.
+    const form=el("form",{}),user=el("input",{type:"text",name:"username",autocomplete:"username",value:Store.email||"",readonly:true,style:"display:none"});
+    const p1=el("input",{type:"password",id:"pk1",name:"new-password",autocomplete:"new-password"}),p2=el("input",{type:"password",id:"pk2",autocomplete:"new-password"});
     const rem=el("input",{type:"checkbox",checked:true}),err=el("p",{class:"err",role:"alert"});
-    const label=again?"Make new passphrase":"Set up private chats",go=el("button",{class:"btn",text:label});
-    go.onclick=async()=>{
-      err.textContent="";
-      if(p1.value.length<8){err.textContent="Use at least 8 characters.";return;}
+    const label=again?"Make new passphrase":"Set up private chats",go=el("button",{type:"submit",class:"btn",text:label});
+    let picked=0;
+    const show=el("button",{type:"button",class:"btn ghost",text:"Show"});
+    const setType=t=>{p1.type=t;p2.type=t;show.textContent=t==="text"?"Hide":"Show";};
+    show.onclick=()=>setType(p1.type==="password"?"text":"password");
+    const make=el("button",{type:"button",class:"btn ghost",text:"Make one for me"});
+    const copy=el("button",{type:"button",class:"btn ghost",text:"Copy"});
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(p1.value);copy.textContent="Copied";setTimeout(()=>copy.textContent="Copy",2000);}catch(e){}};
+    // Picking moves by hand from Morphy's three games
+    const picker=el("div",{class:"picker",hidden:true}),sel=el("select",{"aria-label":"Game to pick moves from"});
+    for(const g of MORPHY_GAMES)sel.appendChild(el("option",{value:g.id,text:g.title}));
+    const chips=el("div",{class:"chips"}),cnt=el("p",{class:"small"}),undo=el("button",{type:"button",class:"btn ghost",text:"Remove last move"});
+    const count=()=>{cnt.textContent="Moves picked: "+picked+" of 10.";};
+    const add=sn=>{p1.value=(p1.value.trim()?p1.value.trim()+" ":"")+sn;p2.value=p1.value;picked++;count();};
+    undo.onclick=()=>{const w=p1.value.trim().split(/\s+/).filter(Boolean);w.pop();p1.value=w.join(" ");p2.value=p1.value;picked=Math.max(0,picked-1);count();};
+    const drawChips=()=>{
+      chips.innerHTML="";const r=builtinRecord(MORPHY_GAMES.find(g=>g.id===sel.value));
+      r.sans.forEach((sn,k)=>{const c=el("button",{type:"button",text:(Math.floor(k/2)+1)+(k%2?"… ":". ")+sn});c.onclick=()=>add(sn);chips.appendChild(c);});
+    };
+    sel.onchange=drawChips;
+    picker.append(el("label",{text:"Pick from"}),sel,el("p",{class:"small",text:"Scroll through the game and tap the moves you like, in any order."}),chips,el("div",{class:"row"},undo),cnt);
+    const pick=el("button",{type:"button",class:"btn ghost",text:"Pick my own moves"});
+    pick.onclick=()=>{picker.hidden=!picker.hidden;if(!picker.hidden){p1.value="";p2.value="";picked=0;setType("text");drawChips();count();}};
+    make.onclick=()=>{const v=randomMoves(10);p1.value=v;p2.value=v;picked=0;picker.hidden=true;setType("text");};
+    form.onsubmit=async e=>{
+      e.preventDefault();err.textContent="";
+      if(!picker.hidden&&picked<10){err.textContent="Pick at least 10 moves. You have "+picked+" so far.";return;}
+      if(p1.value.length<8){err.textContent="Use at least 8 characters, or press Make one for me.";return;}
       if(p1.value!==p2.value){err.textContent="The two don't match.";return;}
       go.disabled=true;go.textContent="Setting up…";
       try{await E2E.setup(p1.value,rem.checked);this.forgot=false;this.dmCache={};this.me.pub=this.me.pub||"new";this.render();}
-      catch(e){go.disabled=false;go.textContent=label;err.textContent="That didn't work. Check your connection and try again.";}
+      catch(x){go.disabled=false;go.textContent=label;err.textContent="That didn't work. Check your connection and try again.";}
     };
+    form.append(user,el("label",{for:"pk1",text:"Passphrase"}),p1,el("label",{for:"pk2",text:"Type it again"}),p2,
+      el("div",{class:"row"},make,pick,show,copy),picker,
+      el("label",{class:"tick"},rem," Remember it on this device"),el("div",{class:"row"},go));
+    if(again){const cancel=el("button",{type:"button",class:"btn ghost",text:"Cancel"});cancel.onclick=()=>{this.forgot=false;this.render();};form.lastChild.appendChild(cancel);}
+    form.append(err);
     const kids=[
       el("p",{text:"Pick a passphrase. It locks your private messages so only you and the person you're talking to can read them. Nobody else can, not even whoever runs the site."}),
-      el("p",{text:"Save it somewhere safe, like your phone's notes or password app. If you lose it, nobody can get it back for you, and your old private messages stay locked for good."})];
+      el("p",{text:"The easy way: press Make one for me, and you'll get 10 random moves from three of Morphy's famous games. Or pick the moves yourself, or type your own."}),
+      el("p",{text:"If your phone or browser offers to save the password, say yes and it will fill it in for you later. If you lose it, nobody can get it back for you, and your old private messages stay locked for good."})];
     if(again)kids.push(el("p",{class:"err",text:"Starting over makes new locks. Private messages you've already sent or received won't open any more."}));
-    kids.push(el("label",{for:"pk1",text:"Passphrase"}),p1,el("label",{for:"pk2",text:"Type it again"}),p2,
-      el("label",{class:"tick"},rem," Remember it on this device"),el("div",{class:"row"},go));
-    if(again){const cancel=el("button",{class:"btn ghost",text:"Cancel"});cancel.onclick=()=>{this.forgot=false;this.render();};kids[kids.length-1].appendChild(cancel);}
-    kids.push(err);
+    kids.push(form);
     return this.card(again?"Start over with a new passphrase":"Set up private chats",...kids);
   },
   buildUnlock(){
-    const p=el("input",{type:"password",id:"pku",autocomplete:"current-password"}),rem=el("input",{type:"checkbox",checked:true});
-    const err=el("p",{class:"err",role:"alert"}),go=el("button",{class:"btn",text:"Unlock"});
-    const run=async()=>{
-      err.textContent="";go.disabled=true;go.textContent="Unlocking…";
+    const form=el("form",{}),user=el("input",{type:"text",name:"username",autocomplete:"username",value:Store.email||"",readonly:true,style:"display:none"});
+    const p=el("input",{type:"password",id:"pku",name:"password",autocomplete:"current-password"}),rem=el("input",{type:"checkbox",checked:true});
+    const err=el("p",{class:"err",role:"alert"}),go=el("button",{type:"submit",class:"btn",text:"Unlock"});
+    form.onsubmit=async e=>{
+      e.preventDefault();err.textContent="";go.disabled=true;go.textContent="Unlocking…";
       try{await E2E.unlock(p.value,rem.checked);this.dmCache={};this.render();}
-      catch(e){go.disabled=false;go.textContent="Unlock";err.textContent=e.message==="badpass"?"That passphrase isn't right.":"That didn't work. Check your connection and try again.";}
+      catch(x){go.disabled=false;go.textContent="Unlock";err.textContent=x.message==="badpass"?"That passphrase isn't right.":"That didn't work. Check your connection and try again.";}
     };
-    go.onclick=run;p.onkeydown=e=>{if(e.key==="Enter")run();};
-    const over=el("button",{class:"btn ghost",text:"I forgot it: start over"});over.onclick=()=>{this.forgot=true;this.render();};
+    const over=el("button",{type:"button",class:"btn ghost",text:"I forgot it: start over"});over.onclick=()=>{this.forgot=true;this.render();};
+    form.append(user,el("label",{for:"pku",text:"Passphrase"}),p,el("label",{class:"tick"},rem," Remember it on this device"),el("div",{class:"row"},go,over),err);
     return this.card("Unlock private chats",
-      el("p",{text:"Your private chats are locked on this device. Type your passphrase to open them."}),
-      el("label",{for:"pku",text:"Passphrase"}),p,el("label",{class:"tick"},rem," Remember it on this device"),
-      el("div",{class:"row"},go,over),err);
+      el("p",{text:"Your private chats are locked on this device. Type your passphrase to open them, or let your phone or browser fill it in."}),form);
   },
   composer(ph,send){
     const ta=el("textarea",{id:"chatText",rows:"2",maxlength:"2000",placeholder:ph,"aria-label":ph});
